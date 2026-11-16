@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The contents page. The book evaluates this part last and gives it one record per bookmark: the headings of the
+  other parts, with the index of the page they landed on. Each line links to the anchor of its heading.
+
+  Page layout shared by every part except the cover: the margins are 0 and the background band, printed on every
+  page, holds the header and footer texts at the positions of the CSS margin boxes. The page header band is only
+  a 62 pt spacer from page 2 on, because on the first page Jasper prints the title band before the page header.
+-->
+<jasperReport name="Contents" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<import>com.example.pdf.model.ReportText</import>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<parameter name="HEADER" class="java.lang.String"/>
+	<parameter name="QUARTER" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="CONTENTS" class="java.lang.String"/>
+	<field name="label" class="java.lang.String"/>
+	<field name="pageIndex" class="java.lang.Integer"/>
+	<background height="842">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{HEADER}]]></expression>
+		</element>
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+			<expression><![CDATA[$P{QUARTER}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<!-- Evaluated once the whole book is filled, so the total counts the pages of every part -->
+		<element kind="textField" x="293" y="796" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
+			<expression><![CDATA[ReportText.pageOf($V{MASTER_CURRENT_PAGE}, $V{MASTER_TOTAL_PAGES})]]></expression>
+		</element>
+	</background>
+	<title height="109">
+		<element kind="textField" x="0" y="62" width="493" height="25" fontSize="17.0" bold="true">
+			<expression><![CDATA[$P{CONTENTS}]]></expression>
+		</element>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
+			<pen lineWidth="0.8"/>
+		</element>
+	</title>
+	<pageHeader height="62">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+	</pageHeader>
+	<detail>
+		<band height="30">
+			<element kind="textField" x="0" y="0" width="420" height="30" fontSize="11.0" linkType="LocalAnchor">
+				<box topPadding="7"/>
+				<expression><![CDATA[$F{label}]]></expression>
+				<hyperlinkAnchorExpression><![CDATA[$F{label}]]></hyperlinkAnchorExpression>
+			</element>
+			<!--
+			  The bookmark index is zero-based and counts from the first page after this delayed part, so the page
+			  number adds one, the cover page and the pages of this part. Auto evaluation reads the field now and
+			  PAGE_NUMBER when the part ends, once its page count is known.
+			-->
+			<element kind="textField" x="420" y="0" width="73" height="30" forecolor="#C2185B" fontSize="11.0" bold="true" hTextAlign="Right" linkType="LocalAnchor" evaluationTime="Auto">
+				<box topPadding="7"/>
+				<expression><![CDATA[$F{pageIndex} + 2 + $V{PAGE_NUMBER}]]></expression>
+				<hyperlinkAnchorExpression><![CDATA[$F{label}]]></hyperlinkAnchorExpression>
+			</element>
+			<element kind="line" x="0" y="29" width="493" height="1" forecolor="#8A93A6">
+				<pen lineWidth="0.5" lineStyle="Dotted"/>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="57"/>
+</jasperReport>

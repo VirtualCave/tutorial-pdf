@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" th:lang="${t.language()}" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${view.documentTitle(report)}">Quarterly Sales Report</title>
+    <meta name="author" th:content="${t.author()}"/>
+    <meta name="subject" th:content="${t.title() + ' - ' + t.subtitle()}"/>
+    <meta name="keywords" th:content="${t.keywords()}"/>
+    <!-- The PDF outline: read by OpenHTMLtoPDF and Flying Saucer, ignored by browsers -->
+    <bookmarks>
+        <bookmark th:each="s : ${sections}" th:name="${s.heading()}" th:href="${'#' + s.id()}"/>
+    </bookmarks>
+    <style th:utext="${fontFaces}"></style>
+    <style th:utext="${css}"></style>
+</head>
+<body>
+
+<div class="cover">
+    <div class="cover-band">
+        <img class="cover-logo" th:src="${logo}" th:alt="${t.logoAlt()}" src="logo.png" alt="logo"/>
+        <p class="cover-company" th:text="${t.company()}">Company</p>
+    </div>
+    <div class="cover-body">
+        <h1 class="cover-title" th:text="${t.title()}">Title</h1>
+        <p class="cover-subtitle" th:text="${report.quarter() + ' · ' + t.subtitle()}">Quarter</p>
+        <div class="cover-rule"></div>
+        <p class="cover-meta" th:text="${t.preparedBy()}">Prepared by</p>
+        <p class="cover-meta" th:text="${t.confidential()}">Confidential</p>
+    </div>
+</div>
+
+<div class="contents">
+    <h2 th:text="${t.contents()}">Contents</h2>
+    <ul class="toc">
+        <li th:each="s : ${sections}"><span class="toc-page" th:href="${'#' + s.id()}"></span><a th:href="${'#' + s.id()}" th:text="${s.heading()}" href="#">Section</a></li>
+    </ul>
+</div>
+
+<div class="section" id="summary">
+    <h2 th:text="${sections[0].heading()}">Summary</h2>
+    <p th:each="paragraph : ${report.summary()}" th:text="${paragraph}">Paragraph</p>
+    <table class="kpis" role="presentation">
+        <tr>
+            <td class="kpi" th:each="kpi : ${report.kpis()}">
+                <p class="kpi-label" th:text="${kpi.label()}">Label</p>
+                <p class="kpi-value" th:text="${kpi.value()}">Value</p>
+                <p th:class="${kpi.positive() ? 'kpi-change up' : 'kpi-change down'}" th:text="${kpi.change()}">Change</p>
+            </td>
+        </tr>
+    </table>
+    <div class="insight">
+        <p class="insight-title" th:text="${t.insightTitle()}">Key insight</p>
+        <p th:text="${report.insight()}">Insight</p>
+    </div>
+</div>
+
+<div class="section" id="regions">
+    <h2 th:text="${sections[1].heading()}">Regions</h2>
+    <p th:text="${t.regionsIntro()}">Intro</p>
+    <div class="figure">
+        <img class="chart" th:src="${chart}" th:alt="${t.chartAlt()}" src="chart.png" alt="chart"/>
+        <p class="caption" th:text="${t.chartCaption()}">Caption</p>
+    </div>
+    <table class="data regions-table">
+        <thead>
+        <tr>
+            <th scope="col" th:each="c, it : ${t.regionColumns()}" th:class="${it.index > 0 ? 'num' : null}" th:text="${c}">Column</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r, it : ${report.regions()}" th:class="${it.even ? 'shade' : null}">
+            <td th:text="${r.region()}">Region</td>
+            <td class="num" th:text="${view.number(r.lines().size())}">0</td>
+            <td class="num" th:text="${view.number(r.units())}">0</td>
+            <td class="num" th:text="${view.money(r.subtotal())}">0</td>
+            <td class="num" th:text="${view.share(r.subtotal(), report.grandTotal())}">0</td>
+        </tr>
+        <tr class="grand">
+            <td th:text="${t.grandTotal()}">Total</td>
+            <td class="num" th:text="${view.number(report.lineCount())}">0</td>
+            <td class="num" th:text="${view.number(report.units())}">0</td>
+            <td class="num" th:text="${view.money(report.grandTotal())}">0</td>
+            <td class="num" th:text="${view.share(report.grandTotal(), report.grandTotal())}">100.0 %</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="section" id="detail">
+    <h2 th:text="${sections[2].heading()}">Detail</h2>
+    <p th:text="${t.detailIntro()}">Intro</p>
+    <table class="data detail-table">
+        <thead>
+        <tr>
+            <th scope="col" th:each="c, it : ${t.detailColumns()}" th:class="${'c' + it.index + (it.index > 3 ? ' num' : '')}" th:text="${c}">Column</th>
+        </tr>
+        </thead>
+        <tbody th:each="r : ${report.regions()}">
+        <tr class="group">
+            <td colspan="7" th:text="${view.regionHeader(r)}">Region</td>
+        </tr>
+        <tr th:each="line, it : ${r.lines()}" th:class="${it.even ? 'shade' : null}">
+            <td class="nowrap" th:text="${line.invoice()}">Invoice</td>
+            <td class="nowrap" th:text="${view.date(line.date())}">Date</td>
+            <td th:text="${line.customer()}">Customer</td>
+            <td th:text="${line.product()}">Product</td>
+            <td class="num" th:text="${line.units()}">0</td>
+            <td class="num" th:text="${view.money(line.unitPrice())}">0</td>
+            <td class="num" th:text="${view.money(line.amount())}">0</td>
+        </tr>
+        <tr class="subtotal">
+            <td colspan="4" th:text="${view.subtotal(r)}">Subtotal</td>
+            <td class="num" th:text="${view.number(r.units())}">0</td>
+            <td></td>
+            <td class="num" th:text="${view.money(r.subtotal())}">0</td>
+        </tr>
+        </tbody>
+        <tbody>
+        <tr class="grand">
+            <td colspan="4" th:text="${t.grandTotal()}">Total</td>
+            <td class="num" th:text="${view.number(report.units())}">0</td>
+            <td></td>
+            <td class="num" th:text="${view.money(report.grandTotal())}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="section landscape" id="matrix">
+    <h2 th:text="${sections[3].heading()}">Matrix</h2>
+    <p th:text="${t.matrixIntro()}">Intro</p>
+    <table class="data matrix-table">
+        <thead>
+        <tr>
+            <th scope="col" class="product" th:text="${t.matrixProductColumn()}">Product</th>
+            <th scope="col" th:each="m, it : ${report.months()}" th:class="${it.index >= 9 ? 'num quarter' : 'num'}" th:text="${m}">Month</th>
+            <th scope="col" class="num" th:text="${t.totalColumn()}">Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row, it : ${report.matrix()}" th:class="${it.even ? 'shade' : null}">
+            <td class="product" th:text="${row.product()}">Product</td>
+            <td th:each="a, m : ${row.amounts()}" th:class="${m.index >= 9 ? 'num quarter' : 'num'}" th:text="${view.wholeMoney(a)}">0</td>
+            <td class="num strong" th:text="${view.wholeMoney(row.total())}">0</td>
+        </tr>
+        <tr class="grand">
+            <td class="product" th:text="${t.totalColumn()}">Total</td>
+            <td class="num" th:each="a : ${report.monthTotals()}" th:text="${view.wholeMoney(a)}">0</td>
+            <td class="num" th:text="${view.wholeMoney(report.matrixTotal())}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="section" id="notes">
+    <h2 th:text="${sections[4].heading()}">Notes</h2>
+    <p th:text="${t.notes()[0]}">Note</p>
+    <ul class="bullets">
+        <li th:each="b : ${t.noteBullets()}" th:text="${b}">Bullet</li>
+    </ul>
+    <p th:text="${t.notes()[1]}">Note</p>
+    <p><a class="external" th:href="${t.dashboardUrl()}" th:text="${t.dashboardText()}" href="#">Dashboard</a></p>
+</div>
+
+</body>
+</html>

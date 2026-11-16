@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The font files live in report-model; Identity-H and embedding give Unicode text that PDF/A accepts -->
+<fontFamilies>
+    <fontFamily name="Noto Sans">
+        <normal><![CDATA[com/example/pdf/model/fonts/NotoSans-Regular.ttf]]></normal>
+        <bold><![CDATA[com/example/pdf/model/fonts/NotoSans-Bold.ttf]]></bold>
+        <italic><![CDATA[com/example/pdf/model/fonts/NotoSans-Italic.ttf]]></italic>
+        <pdfEncoding><![CDATA[Identity-H]]></pdfEncoding>
+        <pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+    </fontFamily>
+</fontFamilies>

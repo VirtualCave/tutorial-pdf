@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example.pdf</groupId>
+        <artifactId>pdf-generators</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>engine-openpdf</artifactId>
+    <description>The report built with the document API of OpenPDF (LGPL and MPL, the free fork of iText 4).</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.example.pdf</groupId>
+            <artifactId>report-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.example.pdf</groupId>
+            <artifactId>pdf-test-kit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

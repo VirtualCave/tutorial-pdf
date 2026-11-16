@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sales by region: the chart in the title band, then one record per region and the total in the summary band.
+  Page header and footer: see Contents.jrxml. Row heights leave room for the text: Jasper drops a line of text
+  that does not fit the height of its element, padding included, without any warning.
+-->
+<jasperReport name="Regions" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<import>com.example.pdf.model.ReportText</import>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Header" mode="Opaque" backcolor="#0A1633" forecolor="#FFFFFF" fontSize="8.0" bold="true">
+		<box topPadding="4" bottomPadding="4" leftPadding="6" rightPadding="6"/>
+	</style>
+	<style name="Cell" fontSize="8.0">
+		<box topPadding="3" bottomPadding="3" leftPadding="6" rightPadding="6">
+			<bottomPen lineWidth="0.3" lineColor="#DDE1E8"/>
+		</box>
+		<conditionalStyle mode="Opaque" backcolor="#F4F5F8">
+			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="Total" mode="Opaque" backcolor="#C2185B" forecolor="#FFFFFF" fontSize="8.0" bold="true">
+		<box topPadding="3" bottomPadding="3" leftPadding="6" rightPadding="6"/>
+	</style>
+	<parameter name="HEADER" class="java.lang.String"/>
+	<parameter name="QUARTER" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="REGIONS_HEADING" class="java.lang.String"/>
+	<parameter name="REGIONS_INTRO" class="java.lang.String"/>
+	<parameter name="CHART" class="java.lang.Object"/>
+	<parameter name="CHART_CAPTION" class="java.lang.String"/>
+	<parameter name="REGION_COLUMNS" class="java.util.List"/>
+	<parameter name="REGION_TOTALS" class="java.util.List"/>
+	<field name="region" class="java.lang.String"/>
+	<field name="invoices" class="java.lang.String"/>
+	<field name="units" class="java.lang.String"/>
+	<field name="revenue" class="java.lang.String"/>
+	<field name="share" class="java.lang.String"/>
+	<field name="shade" class="java.lang.Boolean"/>
+	<background height="842">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{HEADER}]]></expression>
+		</element>
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+			<expression><![CDATA[$P{QUARTER}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<element kind="textField" x="293" y="796" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
+			<expression><![CDATA[ReportText.pageOf($V{MASTER_CURRENT_PAGE}, $V{MASTER_TOTAL_PAGES})]]></expression>
+		</element>
+	</background>
+	<title height="424">
+		<element kind="textField" x="0" y="62" width="493" height="25" fontSize="17.0" bold="true" bookmarkLevel="1">
+			<expression><![CDATA[$P{REGIONS_HEADING}]]></expression>
+			<anchorNameExpression><![CDATA[$P{REGIONS_HEADING}]]></anchorNameExpression>
+		</element>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
+			<pen lineWidth="0.8"/>
+		</element>
+		<element kind="textField" x="0" y="103" width="493" height="28" textAdjust="StretchHeight" hTextAlign="Justified">
+			<paragraph lineSpacing="Fixed" lineSpacingSize="13.8"/>
+			<expression><![CDATA[$P{REGIONS_INTRO}]]></expression>
+		</element>
+		<!-- Float: moves down when the paragraph above needs more lines than designed -->
+		<element kind="image" positionType="Float" x="0" y="151" width="493" height="236" scaleImage="RetainShape">
+			<expression><![CDATA[$P{CHART}]]></expression>
+		</element>
+		<element kind="textField" positionType="Float" x="0" y="387" width="493" height="12" forecolor="#5B6478" fontSize="8.0" italic="true" hTextAlign="Center">
+			<expression><![CDATA[$P{CHART_CAPTION}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="62">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+	</pageHeader>
+	<columnHeader height="20">
+		<element kind="textField" x="0" y="0" width="138" height="20" style="Header">
+			<expression><![CDATA[$P{REGION_COLUMNS}.get(0)]]></expression>
+		</element>
+		<element kind="textField" x="138" y="0" width="79" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_COLUMNS}.get(1)]]></expression>
+		</element>
+		<element kind="textField" x="217" y="0" width="79" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_COLUMNS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" x="296" y="0" width="108" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_COLUMNS}.get(3)]]></expression>
+		</element>
+		<element kind="textField" x="404" y="0" width="89" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_COLUMNS}.get(4)]]></expression>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Prevent">
+			<element kind="textField" x="0" y="0" width="138" height="17" style="Cell">
+				<expression><![CDATA[$F{region}]]></expression>
+			</element>
+			<element kind="textField" x="138" y="0" width="79" height="17" style="Cell" hTextAlign="Right">
+				<expression><![CDATA[$F{invoices}]]></expression>
+			</element>
+			<element kind="textField" x="217" y="0" width="79" height="17" style="Cell" hTextAlign="Right">
+				<expression><![CDATA[$F{units}]]></expression>
+			</element>
+			<element kind="textField" x="296" y="0" width="108" height="17" style="Cell" hTextAlign="Right">
+				<expression><![CDATA[$F{revenue}]]></expression>
+			</element>
+			<element kind="textField" x="404" y="0" width="89" height="17" style="Cell" hTextAlign="Right">
+				<expression><![CDATA[$F{share}]]></expression>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="57"/>
+	<summary height="17">
+		<element kind="textField" x="0" y="0" width="138" height="17" style="Total">
+			<expression><![CDATA[$P{REGION_TOTALS}.get(0)]]></expression>
+		</element>
+		<element kind="textField" x="138" y="0" width="79" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_TOTALS}.get(1)]]></expression>
+		</element>
+		<element kind="textField" x="217" y="0" width="79" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_TOTALS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" x="296" y="0" width="108" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_TOTALS}.get(3)]]></expression>
+		</element>
+		<element kind="textField" x="404" y="0" width="89" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{REGION_TOTALS}.get(4)]]></expression>
+		</element>
+	</summary>
+</jasperReport>

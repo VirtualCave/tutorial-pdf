@@ -1,0 +1,24 @@
+{
+  "aliases": {
+    "samples": {
+      "script-ref": "jbang/Samples.java",
+      "description": "Builds every engine, runs its design tests and collects the PDFs, page images and a summary table."
+    },
+    "benchmark": {
+      "script-ref": "jbang/Benchmark.java",
+      "description": "Runs the JMH benchmarks of every engine in its own classpath and prints the median of the runs."
+    },
+    "charts": {
+      "script-ref": "jbang/Charts.java",
+      "description": "Draws the result charts as SVG files from the published result tables."
+    },
+    "popularity": {
+      "script-ref": "jbang/Popularity.java",
+      "description": "Counts the Stack Overflow questions of each library per year (Stack Exchange API)."
+    },
+    "diagrams": {
+      "script-ref": "jbang/Diagrams.java",
+      "description": "Renders the D2 diagrams in docs/diagrams to SVG files in docs/img."
+    }
+  }
+}

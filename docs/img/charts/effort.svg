@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="424" viewBox="0 0 900 424" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Líneas de código para el mismo informe">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="24.0" y="34.0" font-size="18" fill="#0A1633" text-anchor="start" font-weight="600">Líneas de código para el mismo informe</text>
+<text x="24.0" y="58.0" font-size="13" fill="#5B6478" text-anchor="start">Sin líneas vacías ni comentarios. Los tres motores HTML comparten la misma plantilla.</text>
+<circle cx="30.0" cy="84.0" r="5.5" fill="#3A64B8" stroke="#FFFFFF" stroke-width="2"/>
+<text x="42.0" y="88.0" font-size="12" fill="#5B6478" text-anchor="start">Java</text>
+<circle cx="88.0" cy="84.0" r="5.5" fill="#C2185B" stroke="#FFFFFF" stroke-width="2"/>
+<text x="100.0" y="88.0" font-size="12" fill="#5B6478" text-anchor="start">Plantilla (HTML y CSS, JRXML, XSLT)</text>
+<line x1="154.0" y1="110.0" x2="154.0" y2="404.0" stroke="#B9BFCC" stroke-width="1.0" stroke-linecap="round"/>
+<text x="142.0" y="136.0" font-size="13" fill="#0A1633" text-anchor="end">PDFBox</text>
+<path d="M154.0 123.0 H655.3 Q659.3 123.0 659.3 127.0 V137.0 Q659.3 141.0 655.3 141.0 H154.0 Z" fill="#3A64B8"/>
+<text x="665.3" y="136.0" font-size="12" fill="#5B6478" text-anchor="start">855</text>
+<text x="142.0" y="168.0" font-size="13" fill="#0A1633" text-anchor="end">OpenPDF</text>
+<path d="M154.0 155.0 H535.3 Q539.3 155.0 539.3 159.0 V169.0 Q539.3 173.0 535.3 173.0 H154.0 Z" fill="#3A64B8"/>
+<text x="545.3" y="168.0" font-size="12" fill="#5B6478" text-anchor="start">652</text>
+<text x="142.0" y="200.0" font-size="13" fill="#0A1633" text-anchor="end">iText</text>
+<path d="M154.0 187.0 H449.0 Q453.0 187.0 453.0 191.0 V201.0 Q453.0 205.0 449.0 205.0 H154.0 Z" fill="#3A64B8"/>
+<text x="459.0" y="200.0" font-size="12" fill="#5B6478" text-anchor="start">506</text>
+<text x="142.0" y="232.0" font-size="13" fill="#0A1633" text-anchor="end">OpenHTMLtoPDF</text>
+<path d="M154.0 219.0 H188.4 Q192.4 219.0 192.4 223.0 V233.0 Q192.4 237.0 188.4 237.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M194.4 219.0 H459.9 Q463.9 219.0 463.9 223.0 V233.0 Q463.9 237.0 459.9 237.0 H194.4 Z" fill="#C2185B"/>
+<text x="469.9" y="232.0" font-size="12" fill="#5B6478" text-anchor="start">65 + 456</text>
+<text x="142.0" y="264.0" font-size="13" fill="#0A1633" text-anchor="end">Flying Saucer</text>
+<path d="M154.0 251.0 H171.9 Q175.9 251.0 175.9 255.0 V265.0 Q175.9 269.0 171.9 269.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M177.9 251.0 H443.3 Q447.3 251.0 447.3 255.0 V265.0 Q447.3 269.0 443.3 269.0 H177.9 Z" fill="#C2185B"/>
+<text x="453.3" y="264.0" font-size="12" fill="#5B6478" text-anchor="start">37 + 456</text>
+<text x="142.0" y="296.0" font-size="13" fill="#0A1633" text-anchor="end">Chromium</text>
+<path d="M154.0 283.0 H204.4 Q208.4 283.0 208.4 287.0 V297.0 Q208.4 301.0 204.4 301.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M210.4 283.0 H475.8 Q479.8 283.0 479.8 287.0 V297.0 Q479.8 301.0 475.8 301.0 H210.4 Z" fill="#C2185B"/>
+<text x="485.8" y="296.0" font-size="12" fill="#5B6478" text-anchor="start">92 + 456</text>
+<text x="142.0" y="328.0" font-size="13" fill="#0A1633" text-anchor="end">JasperReports</text>
+<path d="M154.0 315.0 H271.1 Q275.1 315.0 275.1 319.0 V329.0 Q275.1 333.0 271.1 333.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M277.1 315.0 H792.0 Q796.0 315.0 796.0 319.0 V329.0 Q796.0 333.0 792.0 333.0 H277.1 Z" fill="#C2185B"/>
+<text x="802.0" y="328.0" font-size="12" fill="#5B6478" text-anchor="start">205 + 878</text>
+<text x="142.0" y="360.0" font-size="13" fill="#0A1633" text-anchor="end">DynamicReports</text>
+<path d="M154.0 347.0 H430.7 Q434.7 347.0 434.7 351.0 V361.0 Q434.7 365.0 430.7 365.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M436.7 347.0 H440.5 Q444.4 347.0 444.4 350.8 V361.2 Q444.4 365.0 440.5 365.0 H436.7 Z" fill="#C2185B"/>
+<text x="450.4" y="360.0" font-size="12" fill="#5B6478" text-anchor="start">475 + 13</text>
+<text x="142.0" y="392.0" font-size="13" fill="#0A1633" text-anchor="end">Apache FOP</text>
+<path d="M154.0 379.0 H294.2 Q298.2 379.0 298.2 383.0 V393.0 Q298.2 397.0 294.2 397.0 H154.0 Z" fill="#3A64B8"/>
+<path d="M300.2 379.0 H625.9 Q629.9 379.0 629.9 383.0 V393.0 Q629.9 397.0 625.9 397.0 H300.2 Z" fill="#C2185B"/>
+<text x="635.9" y="392.0" font-size="12" fill="#5B6478" text-anchor="start">244 + 558</text>
+</svg>

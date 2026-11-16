@@ -1,0 +1,31 @@
+scaling.title	Tiempo por documento según el tamaño del informe
+scaling.subtitle	Mediana de tres ejecuciones, escala logarítmica. A la derecha, cuántas veces más tarda con 5.000 líneas que con 100.
+scaling.legend.100	100 líneas
+scaling.legend.1000	1.000 líneas
+scaling.legend.5000	5.000 líneas
+small.title	El informe de referencia: 100 líneas, unas 9 páginas
+small.subtitle	Mediana de tres ejecuciones. Menos es mejor en los tres paneles.
+small.time	Tiempo por documento (ms)
+small.memory	Memoria asignada por documento (MB)
+small.cold	Arranque en frío (ms)
+effort.title	Líneas de código para el mismo informe
+effort.subtitle	Sin líneas vacías ni comentarios. Los tres motores HTML comparten la misma plantilla.
+effort.java	Java
+effort.template	Plantilla (HTML y CSS, JRXML, XSLT)
+variants.title	Qué cambia una sola opción de configuración
+variants.subtitle	Una ejecución por motor, con las dos configuraciones en la misma. Escala logarítmica; junto a cada panel, el factor de la variante.
+variants.legend.default	Configuración del tutorial
+variants.legend.variant	Variante
+variants.time	5.000 líneas (ms)
+variants.memory	Memoria por documento, 100 líneas (MB)
+variants.cold	Arranque en frío (ms)
+variant.pdfbox	PDFBox con GSUB
+variant.openpdf	OpenPDF, compresión completa
+variant.itext	iText sin etiquetas
+variant.openhtmltopdf	OpenHTMLtoPDF sin PDF/UA
+variant.flying-saucer	Flying Saucer, compresión 1
+variant.chromium	Chromium, 1.ª pasada ligera
+variant.jasperreports	JasperReports precompilado
+variant.fop	FOP sin escrituras complejas
+popularity.title	Preguntas en Stack Overflow por cada 100.000 preguntas del sitio
+popularity.subtitle	Por año, 2016-2025, escala logarítmica. En gris, las demás librerías. Chromium: preguntas de Puppeteer o Playwright con la etiqueta pdf.

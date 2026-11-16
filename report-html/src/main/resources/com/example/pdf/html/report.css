@@ -1,0 +1,411 @@
+/*
+ * Print stylesheet of the report. It keeps to CSS 2.1 plus the paged-media features that OpenHTMLtoPDF,
+ * Flying Saucer and Chromium share: no flexbox or grid, which only the browser would lay out.
+ * No child selectors either, and no angle brackets in comments: the stylesheet is inlined in XHTML, where a bare
+ * less-than sign breaks the XML parsers of Flying Saucer and OpenHTMLtoPDF.
+ *
+ * Thymeleaf processes this file in CSS mode: the inlined expressions in the margin boxes insert texts of the report.
+ */
+
+/* ---------------------------------------------------------------- pages */
+
+/*
+ * Each margin box is declared once, content and style together: OpenHTMLtoPDF does not merge the declarations
+ * of the same margin box coming from two @page rules, the last one replaces the first.
+ */
+@page {
+    size: A4;
+    margin: 22mm 18mm 20mm 18mm;
+
+    @top-left {
+        content: "[(${header})]";
+        font-family: 'Noto Sans';
+        font-size: 7.5pt;
+        color: #5B6478;
+        vertical-align: bottom;
+        padding-bottom: 4mm;
+    }
+    @top-right {
+        content: "[(${quarter})]";
+        font-family: 'Noto Sans';
+        font-size: 7.5pt;
+        color: #5B6478;
+        vertical-align: bottom;
+        padding-bottom: 4mm;
+    }
+    @bottom-left {
+        content: "[(${confidential})]";
+        font-family: 'Noto Sans';
+        font-size: 7.5pt;
+        color: #5B6478;
+        vertical-align: top;
+        padding-top: 4mm;
+    }
+    @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: 'Noto Sans';
+        font-size: 7.5pt;
+        color: #0A1633;
+        vertical-align: top;
+        padding-top: 4mm;
+    }
+}
+
+/*
+ * The cover bleeds to the edges and has no header or footer. It is a named page rather than @page :first because
+ * OpenHTMLtoPDF and Flying Saucer lay the whole document out at the width of the first page.
+ */
+@page cover {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+}
+
+@page wide {
+    size: A4 landscape;
+}
+
+.cover {
+    page: cover;
+    width: 210mm;
+}
+
+/*
+ * For the same reason, a page with other margins or orientation keeps the width of the default page in those two
+ * engines, unless the element sets its own: 210 mm for the cover, 297 - 2 x 18 mm for the landscape page.
+ */
+.landscape {
+    page: wide;
+    width: 261mm;
+}
+
+/*
+ * The 0.1 mm of padding is invisible but needed: Flying Saucer also paints a heading that starts exactly at the
+ * edge of its box on the previous page, clipped below the content area. It does not show, but search, copy and
+ * screen readers find the heading twice.
+ */
+.contents,
+.section {
+    page-break-before: always;
+    padding-top: 0.1mm;
+}
+
+/*
+ * A browser's HTML parser moves the unknown bookmarks element from the head into the body, before the cover:
+ * without this rule Chromium prints it on an empty first page. The Java engines read it from the DOM anyway.
+ */
+bookmarks {
+    display: none;
+}
+
+/* ---------------------------------------------------------------- text */
+
+body {
+    font-family: 'Noto Sans';
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #0A1633;
+    margin: 0;
+}
+
+h1,
+h2 {
+    font-weight: bold;
+    color: #0A1633;
+}
+
+h2 {
+    font-size: 17pt;
+    margin: 0 0 4mm 0;
+    padding-bottom: 2mm;
+    border-bottom: 0.8pt solid #C2185B;
+}
+
+p {
+    margin: 0 0 3mm 0;
+    text-align: justify;
+}
+
+a {
+    color: #C2185B;
+    text-decoration: none;
+}
+
+.bullets {
+    margin: 0 0 3mm 0;
+    padding-left: 6mm;
+}
+
+.bullets li {
+    margin-bottom: 1.5mm;
+}
+
+/* ---------------------------------------------------------------- cover */
+
+.cover-band {
+    background-color: #0A1633;
+    height: 105mm;
+    padding: 30mm 20mm 0 20mm;
+}
+
+.cover-logo {
+    width: 30mm;
+    height: 30mm;
+}
+
+.cover-company {
+    color: #FFFFFF;
+    font-size: 13pt;
+    font-weight: bold;
+    letter-spacing: 0.5pt;
+    margin-top: 8mm;
+}
+
+.cover-body {
+    padding: 25mm 20mm 0 20mm;
+}
+
+.cover-title {
+    font-size: 34pt;
+    line-height: 1.15;
+    margin: 0 0 4mm 0;
+}
+
+.cover-subtitle {
+    font-size: 15pt;
+    color: #C2185B;
+    margin-bottom: 10mm;
+}
+
+.cover-rule {
+    width: 40mm;
+    height: 1.5mm;
+    background-color: #C2185B;
+    margin-bottom: 8mm;
+}
+
+.cover-meta {
+    font-size: 10pt;
+    color: #5B6478;
+    margin-bottom: 1.5mm;
+}
+
+/* ---------------------------------------------------------------- contents */
+
+.toc {
+    list-style: none;
+    margin: 6mm 0 0 0;
+    padding: 0;
+}
+
+.toc li {
+    font-size: 11pt;
+    padding: 2.5mm 0;
+    border-bottom: 0.5pt dotted #8A93A6;
+}
+
+.toc a {
+    color: #0A1633;
+}
+
+.toc-page {
+    float: right;
+    color: #C2185B;
+    font-weight: bold;
+}
+
+/*
+ * The page number lives outside the link: PDF/UA tags a link as one structure element around its own text.
+ * It still reads the target from an href attribute, the only one Flying Saucer resolves in target-counter().
+ */
+.toc-page::after {
+    content: target-counter(attr(href), page);
+}
+
+/* ---------------------------------------------------------------- summary */
+
+.kpis {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2.5mm 0;
+    margin: 3mm -2.5mm 5mm -2.5mm;
+    table-layout: fixed;
+}
+
+.kpi {
+    background-color: #F4F5F8;
+    border-top: 1.2mm solid #C2185B;
+    border-radius: 2.5mm;
+    padding: 3.5mm 4mm;
+    vertical-align: top;
+}
+
+.kpi p {
+    margin: 0;
+    text-align: left;
+}
+
+.kpi-label {
+    font-size: 8pt;
+    color: #5B6478;
+}
+
+.kpi-value {
+    font-size: 13pt;
+    font-weight: bold;
+}
+
+.kpi-change {
+    font-size: 8.5pt;
+    font-weight: bold;
+}
+
+.up {
+    color: #1B7F4C;
+}
+
+.down {
+    color: #B3261E;
+}
+
+.insight {
+    background-color: #FCEFF4;
+    border-left: 1.5mm solid #C2185B;
+    border-radius: 2mm;
+    padding: 4mm 5mm 1mm 5mm;
+}
+
+.insight-title {
+    font-weight: bold;
+    color: #C2185B;
+    margin-bottom: 1mm;
+}
+
+/* ---------------------------------------------------------------- figures and tables */
+
+.figure {
+    margin: 4mm 0 6mm 0;
+}
+
+.chart {
+    width: 100%;
+}
+
+.caption {
+    font-size: 8pt;
+    font-style: italic;
+    color: #5B6478;
+    text-align: center;
+}
+
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+    line-height: 1.3;
+    /* Flying Saucer and OpenHTMLtoPDF repeat the header row on each page only with this extension */
+    -fs-table-paginate: paginate;
+}
+
+/* Repeat the header row on every page the table spans; never split a row across pages */
+table.data thead {
+    display: table-header-group;
+}
+
+table.data tr {
+    page-break-inside: avoid;
+}
+
+table.data th {
+    background-color: #0A1633;
+    color: #FFFFFF;
+    font-weight: bold;
+    text-align: left;
+    padding: 1.6mm 2mm;
+}
+
+table.data td {
+    padding: 1.1mm 2mm;
+    border-bottom: 0.3pt solid #DDE1E8;
+}
+
+table.data tr.shade td {
+    background-color: #F4F5F8;
+}
+
+table.data tr.group td {
+    background-color: #E3E6EE;
+    font-weight: bold;
+    padding-top: 1.6mm;
+    padding-bottom: 1.6mm;
+}
+
+table.data tr.subtotal td {
+    font-weight: bold;
+    border-top: 0.8pt solid #0A1633;
+    border-bottom: 0;
+    padding-bottom: 3mm;
+}
+
+table.data tr.grand td {
+    background-color: #C2185B;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+table.data th.num,
+table.data td.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+table.data td.nowrap {
+    white-space: nowrap;
+}
+
+/*
+ * Measured on the 5,000-line report so that the longest customer, product and grand total fit on one line.
+ * In CSS the width of a cell excludes its padding: each value is the column's share of the 174 mm table minus
+ * the 3 mm of padding, so that the seven columns add up to the table width and no engine has to shrink them.
+ */
+.detail-table td,
+.detail-table th {
+    padding-left: 1.5mm;
+    padding-right: 1.5mm;
+}
+
+.detail-table .c0 { width: 10.78%; }
+.detail-table .c1 { width: 9.77%; }
+.detail-table .c2 { width: 18.28%; }
+.detail-table .c3 { width: 23.76%; }
+.detail-table .c4 { width: 5.28%; }
+.detail-table .c5 { width: 8.28%; }
+.detail-table .c6 { width: 11.78%; }
+
+.matrix-table {
+    font-size: 7pt;
+}
+
+.matrix-table td,
+.matrix-table th {
+    padding-left: 1.2mm;
+    padding-right: 1.2mm;
+}
+
+.matrix-table .product {
+    width: 20%;
+}
+
+.matrix-table td.quarter {
+    background-color: #FCEFF4;
+}
+
+.matrix-table tr.shade td.quarter {
+    background-color: #F6DCE6;
+}
+
+.matrix-table td.strong {
+    font-weight: bold;
+}

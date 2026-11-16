@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The report book: a master report whose detail section is a list of parts. Each part is a separate report with
+  its own page size and orientation, and the book numbers the pages of all parts together (MASTER_CURRENT_PAGE,
+  MASTER_TOTAL_PAGES). The contents part is evaluated at the end, when the bookmarks of the other parts exist.
+-->
+<jasperReport name="Book" sectionType="Part" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<!-- Without it the filler keeps no bookmarks, and the contents part has nothing to list -->
+	<property name="net.sf.jasperreports.print.create.bookmarks" value="true"/>
+	<parameter name="COVER_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="CONTENTS_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUMMARY_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="REGIONS_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="DETAIL_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="MATRIX_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="NOTES_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="TEXTS" class="java.util.Map"/>
+	<parameter name="KPI_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<parameter name="REGION_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<parameter name="DETAIL_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<parameter name="MATRIX_DATA" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<detail>
+		<part>
+			<component kind="subreportPart">
+				<!-- A copy for each part: filling a report adds its built-in parameters to the map it receives -->
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{COVER_REPORT}]]></expression>
+			</component>
+		</part>
+		<part evaluationTime="Report">
+			<!-- The book fills this part with one record per bookmark of the other parts -->
+			<property name="net.sf.jasperreports.bookmarks.data.source.parameter" value="REPORT_DATA_SOURCE"/>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<expression><![CDATA[$P{CONTENTS_REPORT}]]></expression>
+			</component>
+		</part>
+		<part>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[$P{KPI_DATA}]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{SUMMARY_REPORT}]]></expression>
+			</component>
+		</part>
+		<part>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[$P{REGION_DATA}]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{REGIONS_REPORT}]]></expression>
+			</component>
+		</part>
+		<part>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[$P{DETAIL_DATA}]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{DETAIL_REPORT}]]></expression>
+			</component>
+		</part>
+		<part>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[$P{MATRIX_DATA}]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{MATRIX_REPORT}]]></expression>
+			</component>
+		</part>
+		<part>
+			<component kind="subreportPart">
+				<parametersMapExpression><![CDATA[new java.util.HashMap($P{TEXTS})]]></parametersMapExpression>
+				<parameter name="REPORT_DATA_SOURCE">
+					<expression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></expression>
+				</parameter>
+				<expression><![CDATA[$P{NOTES_REPORT}]]></expression>
+			</component>
+		</part>
+	</detail>
+</jasperReport>

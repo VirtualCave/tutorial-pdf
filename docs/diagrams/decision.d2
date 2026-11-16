@@ -1,0 +1,32 @@
+...@palette
+direction: down
+
+start: "Tu sistema\nnecesita generar PDF"
+accessible: "¿PDF accesible\n(PDF/UA) o PDF/A-2A?" {shape: diamond; style.fill: "#FFFFFF"}
+html: "¿Maquetas con\nHTML y CSS?" {shape: diamond; style.fill: "#FFFFFF"}
+agpl: "¿Aceptas AGPL\no licencia de pago?" {shape: diamond; style.fill: "#FFFFFF"}
+listing: "¿Listados largos\ncon grupos y totales?" {shape: diamond; style.fill: "#FFFFFF"}
+modern: "¿Necesitas CSS moderno\n(flexbox, grid)?" {shape: diamond; style.fill: "#FFFFFF"}
+control: "¿Prima la velocidad\nsobre el esfuerzo?" {shape: diamond; style.fill: "#FFFFFF"}
+
+ohtp: "OpenHTMLtoPDF" {class: accent}
+itext: "iText"
+fop: "Apache FOP"
+jasper: "JasperReports"
+chromium: "Chromium\n(Playwright)"
+lowlevel: "PDFBox u OpenPDF"
+ohtp2: "OpenHTMLtoPDF\no Flying Saucer"
+
+start -> accessible
+accessible -> html: "sí"
+html -> ohtp: "sí" {class: accent-edge}
+html -> agpl: "no"
+agpl -> itext: "sí"
+agpl -> fop: "no"
+accessible -> listing: "no"
+listing -> jasper: "sí"
+listing -> modern: "no"
+modern -> chromium: "sí"
+modern -> control: "no"
+control -> lowlevel: "sí"
+control -> ohtp2: "no"

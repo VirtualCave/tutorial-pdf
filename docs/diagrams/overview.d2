@@ -1,0 +1,25 @@
+...@palette
+direction: right
+
+data: "Datos del informe\n(SalesReport)"
+
+lowlevel: "Dibujar en coordenadas\nx, y, fuente, color"
+document: "Construir el documento\npárrafos, tablas, celdas"
+html: "Plantilla HTML + CSS\n(Thymeleaf)" {class: accent}
+report: "Plantilla de informe\nJRXML o DSL Java"
+fo: "XML + XSLT\n→ XSL-FO"
+
+pdfbox: "Apache PDFBox"
+docapi: "OpenPDF\niText"
+htmlengines: "OpenHTMLtoPDF\nFlying Saucer\nChromium" {class: accent}
+reporting: "JasperReports\nDynamicReports"
+fop: "Apache FOP"
+
+pdf: "El mismo PDF\n(contrato de diseño)"
+
+data -> lowlevel -> pdfbox -> pdf
+data -> document -> docapi -> pdf
+data -> html -> htmlengines {class: accent-edge}
+htmlengines -> pdf {class: accent-edge}
+data -> report -> reporting -> pdf
+data -> fo -> fop -> pdf

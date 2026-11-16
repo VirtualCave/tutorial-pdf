@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Apache FOP configuration. Font locations use a "classpath:" scheme that FopGenerator resolves from the class
+  loader, so the fonts of report-model are read from its jar without copying them to the file system.
+-->
+<fop version="1.0">
+    <!-- Tagged PDF: the structure of the FO document (blocks, tables, lists, links) becomes the structure tree -->
+    <accessibility>true</accessibility>
+    <!-- No font cache file in the user's home: the three fonts are declared explicitly -->
+    <use-cache>false</use-cache>
+
+    <renderers>
+        <renderer mime="application/pdf">
+            <pdf-a-mode>PDF/A-2a</pdf-a-mode>
+            <pdf-ua-mode>PDF/UA-1</pdf-ua-mode>
+            <fonts>
+                <font embed-url="classpath:com/example/pdf/model/fonts/NotoSans-Regular.ttf" kerning="yes"
+                      embedding-mode="subset">
+                    <font-triplet name="Noto Sans" style="normal" weight="normal"/>
+                </font>
+                <font embed-url="classpath:com/example/pdf/model/fonts/NotoSans-Bold.ttf" kerning="yes"
+                      embedding-mode="subset">
+                    <font-triplet name="Noto Sans" style="normal" weight="bold"/>
+                </font>
+                <font embed-url="classpath:com/example/pdf/model/fonts/NotoSans-Italic.ttf" kerning="yes"
+                      embedding-mode="subset">
+                    <font-triplet name="Noto Sans" style="italic" weight="normal"/>
+                </font>
+            </fonts>
+        </renderer>
+    </renderers>
+</fop>

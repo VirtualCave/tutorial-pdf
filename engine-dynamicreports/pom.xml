@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example.pdf</groupId>
+        <artifactId>pdf-generators</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>engine-dynamicreports</artifactId>
+    <description>The report built in Java with DynamicReports (LGPL), which generates JasperReports 6 designs.</description>
+
+    <!-- JasperReports 6 depends on a fork of OpenPDF that Jaspersoft publishes only in its own repository -->
+    <repositories>
+        <repository>
+            <id>jaspersoft-third-party</id>
+            <url>https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.example.pdf</groupId>
+            <artifactId>report-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.sourceforge.dynamicreports</groupId>
+            <artifactId>dynamicreports-core</artifactId>
+            <version>${dynamicreports.version}</version>
+            <exclusions>
+                <!-- JUnit 3.7 leaks in at compile scope through barcode4j 2.1 -> commons-cli 1.0 -> commons-lang 1.0:
+                     Surefire then starts the JUnit Vintage engine, which fails to discover tests next to JUnit 6 -->
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.example.pdf</groupId>
+            <artifactId>pdf-test-kit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

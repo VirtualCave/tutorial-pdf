@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Notes and methodology: free text in the title band. Each element after a paragraph floats, so it moves down
+  when the paragraph wraps to more lines than the design shows. Page header and footer: see Contents.jrxml.
+-->
+<jasperReport name="Notes" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<import>com.example.pdf.model.ReportText</import>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Body" hTextAlign="Justified">
+		<paragraph lineSpacing="Fixed" lineSpacingSize="13.8"/>
+	</style>
+	<parameter name="HEADER" class="java.lang.String"/>
+	<parameter name="QUARTER" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="NOTES_HEADING" class="java.lang.String"/>
+	<parameter name="NOTES" class="java.util.List"/>
+	<parameter name="NOTE_BULLETS" class="java.util.List"/>
+	<parameter name="DASHBOARD_TEXT" class="java.lang.String"/>
+	<parameter name="DASHBOARD_URL" class="java.lang.String"/>
+	<background height="842">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{HEADER}]]></expression>
+		</element>
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+			<expression><![CDATA[$P{QUARTER}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<element kind="textField" x="293" y="796" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
+			<expression><![CDATA[ReportText.pageOf($V{MASTER_CURRENT_PAGE}, $V{MASTER_TOTAL_PAGES})]]></expression>
+		</element>
+	</background>
+	<title height="276">
+		<element kind="textField" x="0" y="62" width="493" height="25" fontSize="17.0" bold="true" bookmarkLevel="1">
+			<expression><![CDATA[$P{NOTES_HEADING}]]></expression>
+			<anchorNameExpression><![CDATA[$P{NOTES_HEADING}]]></anchorNameExpression>
+		</element>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
+			<pen lineWidth="0.8"/>
+		</element>
+		<element kind="textField" x="0" y="103" width="493" height="42" textAdjust="StretchHeight" style="Body">
+			<expression><![CDATA[$P{NOTES}.get(0)]]></expression>
+		</element>
+		<element kind="staticText" positionType="Float" x="7" y="153" width="10" height="14">
+			<text><![CDATA[•]]></text>
+		</element>
+		<element kind="textField" positionType="Float" x="17" y="153" width="476" height="14" textAdjust="StretchHeight" style="Body">
+			<expression><![CDATA[$P{NOTE_BULLETS}.get(0)]]></expression>
+		</element>
+		<element kind="staticText" positionType="Float" x="7" y="171" width="10" height="14">
+			<text><![CDATA[•]]></text>
+		</element>
+		<element kind="textField" positionType="Float" x="17" y="171" width="476" height="14" textAdjust="StretchHeight" style="Body">
+			<expression><![CDATA[$P{NOTE_BULLETS}.get(1)]]></expression>
+		</element>
+		<element kind="staticText" positionType="Float" x="7" y="189" width="10" height="14">
+			<text><![CDATA[•]]></text>
+		</element>
+		<element kind="textField" positionType="Float" x="17" y="189" width="476" height="14" textAdjust="StretchHeight" style="Body">
+			<expression><![CDATA[$P{NOTE_BULLETS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" positionType="Float" x="0" y="211" width="493" height="42" textAdjust="StretchHeight" style="Body">
+			<expression><![CDATA[$P{NOTES}.get(1)]]></expression>
+		</element>
+		<element kind="textField" positionType="Float" x="0" y="261" width="493" height="14" forecolor="#C2185B" linkType="Reference">
+			<expression><![CDATA[$P{DASHBOARD_TEXT}]]></expression>
+			<hyperlinkReferenceExpression><![CDATA[$P{DASHBOARD_URL}]]></hyperlinkReferenceExpression>
+		</element>
+	</title>
+	<pageHeader height="62">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+	</pageHeader>
+	<pageFooter height="57"/>
+</jasperReport>

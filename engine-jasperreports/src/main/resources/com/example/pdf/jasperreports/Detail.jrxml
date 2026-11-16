@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The invoice table. Jasper's banded model does most of the work: the column header band repeats at the top of
+  every page, the group on the region prints a header and a subtotal footer, and the summary band closes the
+  report with the grand total. The column widths are the shares of the stylesheet applied to 493 points.
+  Page header and footer: see Contents.jrxml.
+-->
+<jasperReport name="Detail" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<import>com.example.pdf.model.ReportText</import>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Header" mode="Opaque" backcolor="#0A1633" forecolor="#FFFFFF" fontSize="8.0" bold="true">
+		<box topPadding="4" bottomPadding="4" leftPadding="4" rightPadding="4"/>
+	</style>
+	<style name="Cell" fontSize="8.0">
+		<box topPadding="3" bottomPadding="3" leftPadding="4" rightPadding="4">
+			<bottomPen lineWidth="0.3" lineColor="#DDE1E8"/>
+		</box>
+		<conditionalStyle mode="Opaque" backcolor="#F4F5F8">
+			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="Subtotal" fontSize="8.0" bold="true">
+		<box topPadding="3" bottomPadding="8" leftPadding="4" rightPadding="4">
+			<topPen lineWidth="0.8" lineColor="#0A1633"/>
+		</box>
+	</style>
+	<style name="Total" mode="Opaque" backcolor="#C2185B" forecolor="#FFFFFF" fontSize="8.0" bold="true">
+		<box topPadding="3" bottomPadding="3" leftPadding="4" rightPadding="4"/>
+	</style>
+	<parameter name="HEADER" class="java.lang.String"/>
+	<parameter name="QUARTER" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="DETAIL_HEADING" class="java.lang.String"/>
+	<parameter name="DETAIL_INTRO" class="java.lang.String"/>
+	<parameter name="DETAIL_COLUMNS" class="java.util.List"/>
+	<parameter name="GRAND_TOTAL" class="java.lang.String"/>
+	<parameter name="TOTAL_UNITS" class="java.lang.String"/>
+	<parameter name="TOTAL_AMOUNT" class="java.lang.String"/>
+	<field name="region" class="java.lang.String"/>
+	<field name="regionHeader" class="java.lang.String"/>
+	<field name="invoice" class="java.lang.String"/>
+	<field name="date" class="java.lang.String"/>
+	<field name="customer" class="java.lang.String"/>
+	<field name="product" class="java.lang.String"/>
+	<field name="units" class="java.lang.String"/>
+	<field name="unitPrice" class="java.lang.String"/>
+	<field name="amount" class="java.lang.String"/>
+	<field name="shade" class="java.lang.Boolean"/>
+	<field name="subtotalLabel" class="java.lang.String"/>
+	<field name="subtotalUnits" class="java.lang.String"/>
+	<field name="subtotalAmount" class="java.lang.String"/>
+	<group name="Region" minHeightToStartNewPage="60">
+		<expression><![CDATA[$F{region}]]></expression>
+		<groupHeader>
+			<band height="20" splitType="Prevent">
+				<element kind="textField" x="0" y="0" width="493" height="20" mode="Opaque" backcolor="#E3E6EE" fontSize="8.0" bold="true">
+					<box topPadding="4" bottomPadding="4" leftPadding="4" rightPadding="4"/>
+					<expression><![CDATA[$F{regionHeader}]]></expression>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<!-- At the group footer the fields still hold the last record of the group, which carries its subtotal -->
+			<band height="25" splitType="Prevent">
+				<element kind="textField" x="0" y="0" width="344" height="25" style="Subtotal">
+					<expression><![CDATA[$F{subtotalLabel}]]></expression>
+				</element>
+				<element kind="textField" x="344" y="0" width="34" height="25" style="Subtotal" hTextAlign="Right">
+					<expression><![CDATA[$F{subtotalUnits}]]></expression>
+				</element>
+				<element kind="staticText" x="378" y="0" width="49" height="25" style="Subtotal">
+					<text><![CDATA[]]></text>
+				</element>
+				<element kind="textField" x="427" y="0" width="66" height="25" style="Subtotal" hTextAlign="Right">
+					<expression><![CDATA[$F{subtotalAmount}]]></expression>
+				</element>
+			</band>
+		</groupFooter>
+	</group>
+	<background height="842">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{HEADER}]]></expression>
+		</element>
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+			<expression><![CDATA[$P{QUARTER}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<element kind="textField" x="293" y="796" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
+			<expression><![CDATA[ReportText.pageOf($V{MASTER_CURRENT_PAGE}, $V{MASTER_TOTAL_PAGES})]]></expression>
+		</element>
+	</background>
+	<title height="140">
+		<element kind="textField" x="0" y="62" width="493" height="25" fontSize="17.0" bold="true" bookmarkLevel="1">
+			<expression><![CDATA[$P{DETAIL_HEADING}]]></expression>
+			<anchorNameExpression><![CDATA[$P{DETAIL_HEADING}]]></anchorNameExpression>
+		</element>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
+			<pen lineWidth="0.8"/>
+		</element>
+		<element kind="textField" x="0" y="103" width="493" height="28" textAdjust="StretchHeight" hTextAlign="Justified">
+			<paragraph lineSpacing="Fixed" lineSpacingSize="13.8"/>
+			<expression><![CDATA[$P{DETAIL_INTRO}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="62">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+	</pageHeader>
+	<!-- Printed at the top of every page the table continues on, under the page header -->
+	<columnHeader height="20">
+		<element kind="textField" x="0" y="0" width="62" height="20" style="Header">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(0)]]></expression>
+		</element>
+		<element kind="textField" x="62" y="0" width="57" height="20" style="Header">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(1)]]></expression>
+		</element>
+		<element kind="textField" x="119" y="0" width="99" height="20" style="Header">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" x="218" y="0" width="126" height="20" style="Header">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(3)]]></expression>
+		</element>
+		<element kind="textField" x="344" y="0" width="34" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(4)]]></expression>
+		</element>
+		<element kind="textField" x="378" y="0" width="49" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(5)]]></expression>
+		</element>
+		<element kind="textField" x="427" y="0" width="66" height="20" style="Header" hTextAlign="Right">
+			<expression><![CDATA[$P{DETAIL_COLUMNS}.get(6)]]></expression>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Prevent">
+			<!-- ContainerHeight: when a long name wraps, every cell of the row grows with it and the shading stays even -->
+			<element kind="textField" x="0" y="0" width="62" height="17" style="Cell" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{invoice}]]></expression>
+			</element>
+			<element kind="textField" x="62" y="0" width="57" height="17" style="Cell" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{date}]]></expression>
+			</element>
+			<element kind="textField" x="119" y="0" width="99" height="17" style="Cell" textAdjust="StretchHeight" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{customer}]]></expression>
+			</element>
+			<element kind="textField" x="218" y="0" width="126" height="17" style="Cell" textAdjust="StretchHeight" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{product}]]></expression>
+			</element>
+			<element kind="textField" x="344" y="0" width="34" height="17" style="Cell" hTextAlign="Right" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{units}]]></expression>
+			</element>
+			<element kind="textField" x="378" y="0" width="49" height="17" style="Cell" hTextAlign="Right" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{unitPrice}]]></expression>
+			</element>
+			<element kind="textField" x="427" y="0" width="66" height="17" style="Cell" hTextAlign="Right" stretchType="ContainerHeight">
+				<expression><![CDATA[$F{amount}]]></expression>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="57"/>
+	<summary height="17">
+		<element kind="textField" x="0" y="0" width="344" height="17" style="Total">
+			<expression><![CDATA[$P{GRAND_TOTAL}]]></expression>
+		</element>
+		<element kind="textField" x="344" y="0" width="34" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{TOTAL_UNITS}]]></expression>
+		</element>
+		<element kind="staticText" x="378" y="0" width="49" height="17" style="Total">
+			<text><![CDATA[]]></text>
+		</element>
+		<element kind="textField" x="427" y="0" width="66" height="17" style="Total" hTextAlign="Right">
+			<expression><![CDATA[$P{TOTAL_AMOUNT}]]></expression>
+		</element>
+	</summary>
+</jasperReport>

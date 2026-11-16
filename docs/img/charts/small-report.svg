@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="406" viewBox="0 0 1000 406" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="El informe de referencia: 100 líneas, unas 9 páginas">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="24.0" y="34.0" font-size="18" fill="#0A1633" text-anchor="start" font-weight="600">El informe de referencia: 100 líneas, unas 9 páginas</text>
+<text x="24.0" y="58.0" font-size="13" fill="#5B6478" text-anchor="start">Mediana de tres ejecuciones. Menos es mejor en los tres paneles.</text>
+<text x="142.0" y="135.0" font-size="13" fill="#0A1633" text-anchor="end">PDFBox</text>
+<text x="142.0" y="165.0" font-size="13" fill="#0A1633" text-anchor="end">OpenPDF</text>
+<text x="142.0" y="195.0" font-size="13" fill="#0A1633" text-anchor="end">iText</text>
+<text x="142.0" y="225.0" font-size="13" fill="#0A1633" text-anchor="end">OpenHTMLtoPDF</text>
+<text x="142.0" y="255.0" font-size="13" fill="#0A1633" text-anchor="end">Flying Saucer</text>
+<text x="142.0" y="285.0" font-size="13" fill="#0A1633" text-anchor="end">Chromium</text>
+<text x="142.0" y="315.0" font-size="13" fill="#0A1633" text-anchor="end">JasperReports</text>
+<text x="142.0" y="345.0" font-size="13" fill="#0A1633" text-anchor="end">DynamicReports</text>
+<text x="142.0" y="375.0" font-size="13" fill="#0A1633" text-anchor="end">Apache FOP</text>
+<text x="154.0" y="98.0" font-size="13" fill="#0A1633" text-anchor="start" font-weight="600">Tiempo por documento (ms)</text>
+<line x1="154.0" y1="110.0" x2="154.0" y2="386.0" stroke="#B9BFCC" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M154.0 122.0 H161.8 Q165.8 122.0 165.8 126.0 V136.0 Q165.8 140.0 161.8 140.0 H154.0 Z" fill="#3A64B8"/>
+<text x="171.8" y="135.0" font-size="12" fill="#5B6478" text-anchor="start">48,6</text>
+<path d="M154.0 152.0 H182.9 Q186.9 152.0 186.9 156.0 V166.0 Q186.9 170.0 182.9 170.0 H154.0 Z" fill="#3A64B8"/>
+<text x="192.9" y="165.0" font-size="12" fill="#5B6478" text-anchor="start">136</text>
+<path d="M154.0 182.0 H189.2 Q193.2 182.0 193.2 186.0 V196.0 Q193.2 200.0 189.2 200.0 H154.0 Z" fill="#3A64B8"/>
+<text x="199.2" y="195.0" font-size="12" fill="#5B6478" text-anchor="start">162</text>
+<path d="M154.0 212.0 H182.0 Q186.0 212.0 186.0 216.0 V226.0 Q186.0 230.0 182.0 230.0 H154.0 Z" fill="#3A64B8"/>
+<text x="192.0" y="225.0" font-size="12" fill="#5B6478" text-anchor="start">132</text>
+<path d="M154.0 242.0 H198.9 Q202.9 242.0 202.9 246.0 V256.0 Q202.9 260.0 198.9 260.0 H154.0 Z" fill="#3A64B8"/>
+<text x="208.9" y="255.0" font-size="12" fill="#5B6478" text-anchor="start">202</text>
+<path d="M154.0 272.0 H350.0 Q354.0 272.0 354.0 276.0 V286.0 Q354.0 290.0 350.0 290.0 H154.0 Z" fill="#3A64B8"/>
+<text x="360.0" y="285.0" font-size="12" fill="#5B6478" text-anchor="start">826</text>
+<path d="M154.0 302.0 H197.5 Q201.5 302.0 201.5 306.0 V316.0 Q201.5 320.0 197.5 320.0 H154.0 Z" fill="#3A64B8"/>
+<text x="207.5" y="315.0" font-size="12" fill="#5B6478" text-anchor="start">196</text>
+<path d="M154.0 332.0 H263.6 Q267.6 332.0 267.6 336.0 V346.0 Q267.6 350.0 263.6 350.0 H154.0 Z" fill="#3A64B8"/>
+<text x="273.6" y="345.0" font-size="12" fill="#5B6478" text-anchor="start">469</text>
+<path d="M154.0 362.0 H196.5 Q200.5 362.0 200.5 366.0 V376.0 Q200.5 380.0 196.5 380.0 H154.0 Z" fill="#3A64B8"/>
+<text x="206.5" y="375.0" font-size="12" fill="#5B6478" text-anchor="start">192</text>
+<text x="440.0" y="98.0" font-size="13" fill="#0A1633" text-anchor="start" font-weight="600">Memoria asignada por documento (MB)</text>
+<line x1="440.0" y1="110.0" x2="440.0" y2="386.0" stroke="#B9BFCC" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M440.0 122.0 H480.5 Q484.5 122.0 484.5 126.0 V136.0 Q484.5 140.0 480.5 140.0 H440.0 Z" fill="#3A64B8"/>
+<text x="490.5" y="135.0" font-size="12" fill="#5B6478" text-anchor="start">31,6</text>
+<path d="M440.0 152.0 H554.0 Q558.0 152.0 558.0 156.0 V166.0 Q558.0 170.0 554.0 170.0 H440.0 Z" fill="#3A64B8"/>
+<text x="564.0" y="165.0" font-size="12" fill="#5B6478" text-anchor="start">83,8</text>
+<path d="M440.0 182.0 H544.6 Q548.6 182.0 548.6 186.0 V196.0 Q548.6 200.0 544.6 200.0 H440.0 Z" fill="#3A64B8"/>
+<text x="554.6" y="195.0" font-size="12" fill="#5B6478" text-anchor="start">77,1</text>
+<path d="M440.0 212.0 H531.6 Q535.6 212.0 535.6 216.0 V226.0 Q535.6 230.0 531.6 230.0 H440.0 Z" fill="#3A64B8"/>
+<text x="541.6" y="225.0" font-size="12" fill="#5B6478" text-anchor="start">67,9</text>
+<path d="M440.0 242.0 H596.6 Q600.6 242.0 600.6 246.0 V256.0 Q600.6 260.0 596.6 260.0 H440.0 Z" fill="#3A64B8"/>
+<text x="606.6" y="255.0" font-size="12" fill="#5B6478" text-anchor="start">114</text>
+<path d="M440.0 272.0 H612.1 Q616.1 272.0 616.1 276.0 V286.0 Q616.1 290.0 612.1 290.0 H440.0 Z" fill="#3A64B8"/>
+<text x="622.1" y="285.0" font-size="12" fill="#5B6478" text-anchor="start">125</text>
+<path d="M440.0 302.0 H561.4 Q565.4 302.0 565.4 306.0 V316.0 Q565.4 320.0 561.4 320.0 H440.0 Z" fill="#3A64B8"/>
+<text x="571.4" y="315.0" font-size="12" fill="#5B6478" text-anchor="start">89,0</text>
+<path d="M440.0 332.0 H636.0 Q640.0 332.0 640.0 336.0 V346.0 Q640.0 350.0 636.0 350.0 H440.0 Z" fill="#3A64B8"/>
+<text x="646.0" y="345.0" font-size="12" fill="#5B6478" text-anchor="start">142</text>
+<path d="M440.0 362.0 H589.5 Q593.5 362.0 593.5 366.0 V376.0 Q593.5 380.0 589.5 380.0 H440.0 Z" fill="#3A64B8"/>
+<text x="599.5" y="375.0" font-size="12" fill="#5B6478" text-anchor="start">109</text>
+<text x="726.0" y="98.0" font-size="13" fill="#0A1633" text-anchor="start" font-weight="600">Arranque en frío (ms)</text>
+<line x1="726.0" y1="110.0" x2="726.0" y2="386.0" stroke="#B9BFCC" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M726.0 122.0 H748.1 Q752.1 122.0 752.1 126.0 V136.0 Q752.1 140.0 748.1 140.0 H726.0 Z" fill="#3A64B8"/>
+<text x="758.1" y="135.0" font-size="12" fill="#5B6478" text-anchor="start">648</text>
+<path d="M726.0 152.0 H739.4 Q743.4 152.0 743.4 156.0 V166.0 Q743.4 170.0 739.4 170.0 H726.0 Z" fill="#3A64B8"/>
+<text x="749.4" y="165.0" font-size="12" fill="#5B6478" text-anchor="start">433</text>
+<path d="M726.0 182.0 H768.8 Q772.8 182.0 772.8 186.0 V196.0 Q772.8 200.0 768.8 200.0 H726.0 Z" fill="#3A64B8"/>
+<text x="778.8" y="195.0" font-size="12" fill="#5B6478" text-anchor="start">1.162</text>
+<path d="M726.0 212.0 H793.0 Q797.0 212.0 797.0 216.0 V226.0 Q797.0 230.0 793.0 230.0 H726.0 Z" fill="#3A64B8"/>
+<text x="803.0" y="225.0" font-size="12" fill="#5B6478" text-anchor="start">1.764</text>
+<path d="M726.0 242.0 H802.5 Q806.5 242.0 806.5 246.0 V256.0 Q806.5 260.0 802.5 260.0 H726.0 Z" fill="#3A64B8"/>
+<text x="812.5" y="255.0" font-size="12" fill="#5B6478" text-anchor="start">1.999</text>
+<path d="M726.0 272.0 H920.1 Q924.1 272.0 924.1 276.0 V286.0 Q924.1 290.0 920.1 290.0 H726.0 Z" fill="#3A64B8"/>
+<text x="930.1" y="285.0" font-size="12" fill="#5B6478" text-anchor="start">4.919</text>
+<path d="M726.0 302.0 H922.0 Q926.0 302.0 926.0 306.0 V316.0 Q926.0 320.0 922.0 320.0 H726.0 Z" fill="#3A64B8"/>
+<text x="932.0" y="315.0" font-size="12" fill="#5B6478" text-anchor="start">4.967</text>
+<path d="M726.0 332.0 H814.9 Q818.9 332.0 818.9 336.0 V346.0 Q818.9 350.0 814.9 350.0 H726.0 Z" fill="#3A64B8"/>
+<text x="824.9" y="345.0" font-size="12" fill="#5B6478" text-anchor="start">2.306</text>
+<path d="M726.0 362.0 H829.3 Q833.3 362.0 833.3 366.0 V376.0 Q833.3 380.0 829.3 380.0 H726.0 Z" fill="#3A64B8"/>
+<text x="839.3" y="375.0" font-size="12" fill="#5B6478" text-anchor="start">2.665</text>
+</svg>

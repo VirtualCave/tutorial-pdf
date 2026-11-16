@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The cover: a page without margins, header or footer. Every position is absolute, in points. -->
+<jasperReport name="Cover" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<!-- PNG bytes. Object, because the JRXML loader of Jasper 7 cannot read back the array class name "[B" -->
+	<parameter name="LOGO" class="java.lang.Object"/>
+	<parameter name="COMPANY" class="java.lang.String"/>
+	<parameter name="TITLE" class="java.lang.String"/>
+	<parameter name="SUBTITLE_LINE" class="java.lang.String"/>
+	<parameter name="PREPARED_BY" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<title height="842">
+		<element kind="rectangle" x="0" y="0" width="595" height="383" forecolor="#0A1633" backcolor="#0A1633">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="image" x="57" y="85" width="85" height="85" scaleImage="RetainShape">
+			<expression><![CDATA[$P{LOGO}]]></expression>
+		</element>
+		<element kind="textField" x="57" y="193" width="482" height="19" forecolor="#FFFFFF" fontSize="13.0" bold="true">
+			<expression><![CDATA[$P{COMPANY}]]></expression>
+		</element>
+		<!-- Jasper drops a line that does not fit the element height: 34 pt Noto Sans needs 47 pt, not 40 -->
+		<element kind="textField" x="57" y="447" width="482" height="47" fontSize="34.0" bold="true">
+			<expression><![CDATA[$P{TITLE}]]></expression>
+		</element>
+		<element kind="textField" x="57" y="504" width="482" height="22" forecolor="#C2185B" fontSize="15.0">
+			<expression><![CDATA[$P{SUBTITLE_LINE}]]></expression>
+		</element>
+		<element kind="rectangle" x="57" y="555" width="113" height="4" forecolor="#C2185B" backcolor="#C2185B">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="textField" x="57" y="582" width="482" height="15" forecolor="#5B6478" fontSize="10.0">
+			<expression><![CDATA[$P{PREPARED_BY}]]></expression>
+		</element>
+		<element kind="textField" x="57" y="601" width="482" height="15" forecolor="#5B6478" fontSize="10.0">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+	</title>
+</jasperReport>

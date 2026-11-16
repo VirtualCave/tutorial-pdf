@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.pdf</groupId>
+    <artifactId>pdf-generators</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>PDF generators compared</name>
+    <description>The same complex report generated with every major Java PDF library, with design tests and JMH benchmarks.</description>
+
+    <modules>
+        <module>report-model</module>
+        <module>report-html</module>
+        <module>pdf-test-kit</module>
+        <module>engine-openhtmltopdf</module>
+        <module>engine-pdfbox</module>
+        <module>engine-flying-saucer</module>
+        <module>engine-chromium</module>
+        <module>engine-openpdf</module>
+        <module>engine-itext</module>
+        <module>engine-jasperreports</module>
+        <module>engine-dynamicreports</module>
+        <module>engine-fop</module>
+    </modules>
+
+    <properties>
+        <java.version>25</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- PDF libraries under comparison. Libraries whose transitive versions clash between engines (OpenPDF,
+             JasperReports) are not in dependencyManagement: each engine module sets the version it needs, because
+             a managed version would also replace the one another library brings in -->
+        <openhtmltopdf.version>1.1.112</openhtmltopdf.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <flying-saucer.version>10.7.0</flying-saucer.version>
+        <playwright.version>1.64.0</playwright.version>
+        <openpdf.version>3.0.5</openpdf.version>
+        <itext.version>9.8.0</itext.version>
+        <jasperreports.version>7.1.1</jasperreports.version>
+        <dynamicreports.version>6.20.1</dynamicreports.version>
+        <fop.version>2.12</fop.version>
+
+        <!-- Shared support libraries -->
+        <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
+        <jfreechart.version>1.5.6</jfreechart.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <verapdf.version>1.30.4</verapdf.version>
+        <jmh.version>1.37</jmh.version>
+        <junit.version>6.1.3</junit.version>
+        <assertj.version>3.27.7</assertj.version>
+
+        <!-- Plugins -->
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.example.pdf</groupId>
+                <artifactId>report-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.pdf</groupId>
+                <artifactId>report-html</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.pdf</groupId>
+                <artifactId>pdf-test-kit</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.openhtmltopdf</groupId>
+                <artifactId>openhtmltopdf-pdfbox</artifactId>
+                <version>${openhtmltopdf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.pdfbox</groupId>
+                <artifactId>pdfbox</artifactId>
+                <version>${pdfbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.pdfbox</groupId>
+                <artifactId>xmpbox</artifactId>
+                <version>${pdfbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.thymeleaf</groupId>
+                <artifactId>thymeleaf</artifactId>
+                <version>${thymeleaf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jfree</groupId>
+                <artifactId>jfreechart</artifactId>
+                <version>${jfreechart.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-nop</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.verapdf</groupId>
+                <artifactId>validation-model</artifactId>
+                <version>${verapdf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.openjdk.jmh</groupId>
+                <artifactId>jmh-core</artifactId>
+                <version>${jmh.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <executions>
+                        <!-- Since JDK 23 javac runs annotation processors only when they are declared:
+                             the JMH processor generates the benchmark harness from @Benchmark methods -->
+                        <execution>
+                            <id>default-testCompile</id>
+                            <configuration>
+                                <annotationProcessorPaths>
+                                    <path>
+                                        <groupId>org.openjdk.jmh</groupId>
+                                        <artifactId>jmh-generator-annprocess</artifactId>
+                                        <version>${jmh.version}</version>
+                                    </path>
+                                </annotationProcessorPaths>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <!-- java.util.logging (JasperReports, OpenHTMLtoPDF) prefixes every line with a timestamp in
+                             the machine's locale, which on a Spanish Windows contains a non-breaking space and turns
+                             the build output into invalid UTF-8: the format below leaves the timestamp out -->
+                        <argLine>-Djava.awt.headless=true -Djava.util.logging.SimpleFormatter.format=%4$s:%3$s:%5$s%6$s%n</argLine>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

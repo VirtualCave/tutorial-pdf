@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The landscape page: in a report book each part has its own page format, so the orientation changes without
+  any trick. A crosstab could build the month columns, but the matrix arrives already pivoted, so plain fields
+  are simpler: product, twelve months (m0 to m11) and the total. The last three months are the quarter.
+  Page header and footer: see Contents.jrxml.
+-->
+<jasperReport name="Matrix" orientation="Landscape" pageWidth="842" pageHeight="595" columnWidth="740" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
+	<import>com.example.pdf.model.ReportText</import>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Header" mode="Opaque" backcolor="#0A1633" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
+		<box topPadding="4" bottomPadding="4" leftPadding="3" rightPadding="3"/>
+	</style>
+	<style name="Cell" fontSize="7.0" hTextAlign="Right">
+		<box topPadding="3" bottomPadding="3" leftPadding="3" rightPadding="3">
+			<bottomPen lineWidth="0.3" lineColor="#DDE1E8"/>
+		</box>
+		<conditionalStyle mode="Opaque" backcolor="#F4F5F8">
+			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="Quarter" style="Cell" mode="Opaque" backcolor="#FCEFF4">
+		<conditionalStyle mode="Opaque" backcolor="#F6DCE6">
+			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="Total" mode="Opaque" backcolor="#C2185B" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
+		<box topPadding="3" bottomPadding="3" leftPadding="3" rightPadding="3"/>
+	</style>
+	<parameter name="HEADER" class="java.lang.String"/>
+	<parameter name="QUARTER" class="java.lang.String"/>
+	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="MATRIX_HEADING" class="java.lang.String"/>
+	<parameter name="MATRIX_INTRO" class="java.lang.String"/>
+	<parameter name="MATRIX_COLUMNS" class="java.util.List"/>
+	<parameter name="MATRIX_TOTALS" class="java.util.List"/>
+	<field name="product" class="java.lang.String"/>
+	<field name="m0" class="java.lang.String"/>
+	<field name="m1" class="java.lang.String"/>
+	<field name="m2" class="java.lang.String"/>
+	<field name="m3" class="java.lang.String"/>
+	<field name="m4" class="java.lang.String"/>
+	<field name="m5" class="java.lang.String"/>
+	<field name="m6" class="java.lang.String"/>
+	<field name="m7" class="java.lang.String"/>
+	<field name="m8" class="java.lang.String"/>
+	<field name="m9" class="java.lang.String"/>
+	<field name="m10" class="java.lang.String"/>
+	<field name="m11" class="java.lang.String"/>
+	<field name="total" class="java.lang.String"/>
+	<field name="shade" class="java.lang.Boolean"/>
+	<background height="595">
+		<element kind="textField" x="0" y="40" width="500" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{HEADER}]]></expression>
+		</element>
+		<element kind="textField" x="640" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+			<expression><![CDATA[$P{QUARTER}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="549" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<element kind="textField" x="540" y="549" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
+			<expression><![CDATA[ReportText.pageOf($V{MASTER_CURRENT_PAGE}, $V{MASTER_TOTAL_PAGES})]]></expression>
+		</element>
+	</background>
+	<title height="126">
+		<element kind="textField" x="0" y="62" width="740" height="25" fontSize="17.0" bold="true" bookmarkLevel="1">
+			<expression><![CDATA[$P{MATRIX_HEADING}]]></expression>
+			<anchorNameExpression><![CDATA[$P{MATRIX_HEADING}]]></anchorNameExpression>
+		</element>
+		<element kind="line" x="0" y="92" width="740" height="1" forecolor="#C2185B">
+			<pen lineWidth="0.8"/>
+		</element>
+		<element kind="textField" x="0" y="103" width="740" height="14" textAdjust="StretchHeight" hTextAlign="Justified">
+			<paragraph lineSpacing="Fixed" lineSpacingSize="13.8"/>
+			<expression><![CDATA[$P{MATRIX_INTRO}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="62">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+	</pageHeader>
+	<columnHeader height="18">
+		<element kind="textField" x="0" y="0" width="155" height="18" style="Header" hTextAlign="Left">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(0)]]></expression>
+		</element>
+		<element kind="textField" x="155" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(1)]]></expression>
+		</element>
+		<element kind="textField" x="200" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" x="245" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(3)]]></expression>
+		</element>
+		<element kind="textField" x="290" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(4)]]></expression>
+		</element>
+		<element kind="textField" x="335" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(5)]]></expression>
+		</element>
+		<element kind="textField" x="380" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(6)]]></expression>
+		</element>
+		<element kind="textField" x="425" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(7)]]></expression>
+		</element>
+		<element kind="textField" x="470" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(8)]]></expression>
+		</element>
+		<element kind="textField" x="515" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(9)]]></expression>
+		</element>
+		<element kind="textField" x="560" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(10)]]></expression>
+		</element>
+		<element kind="textField" x="605" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(11)]]></expression>
+		</element>
+		<element kind="textField" x="650" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(12)]]></expression>
+		</element>
+		<element kind="textField" x="695" y="0" width="45" height="18" style="Header">
+			<expression><![CDATA[$P{MATRIX_COLUMNS}.get(13)]]></expression>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Prevent">
+			<element kind="textField" x="0" y="0" width="155" height="16" style="Cell" hTextAlign="Left">
+				<expression><![CDATA[$F{product}]]></expression>
+			</element>
+			<element kind="textField" x="155" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m0}]]></expression>
+			</element>
+			<element kind="textField" x="200" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m1}]]></expression>
+			</element>
+			<element kind="textField" x="245" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m2}]]></expression>
+			</element>
+			<element kind="textField" x="290" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m3}]]></expression>
+			</element>
+			<element kind="textField" x="335" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m4}]]></expression>
+			</element>
+			<element kind="textField" x="380" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m5}]]></expression>
+			</element>
+			<element kind="textField" x="425" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m6}]]></expression>
+			</element>
+			<element kind="textField" x="470" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m7}]]></expression>
+			</element>
+			<element kind="textField" x="515" y="0" width="45" height="16" style="Cell">
+				<expression><![CDATA[$F{m8}]]></expression>
+			</element>
+			<element kind="textField" x="560" y="0" width="45" height="16" style="Quarter">
+				<expression><![CDATA[$F{m9}]]></expression>
+			</element>
+			<element kind="textField" x="605" y="0" width="45" height="16" style="Quarter">
+				<expression><![CDATA[$F{m10}]]></expression>
+			</element>
+			<element kind="textField" x="650" y="0" width="45" height="16" style="Quarter">
+				<expression><![CDATA[$F{m11}]]></expression>
+			</element>
+			<element kind="textField" x="695" y="0" width="45" height="16" style="Cell" bold="true">
+				<expression><![CDATA[$F{total}]]></expression>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="57"/>
+	<summary height="16">
+		<element kind="textField" x="0" y="0" width="155" height="16" style="Total" hTextAlign="Left">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(0)]]></expression>
+		</element>
+		<element kind="textField" x="155" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(1)]]></expression>
+		</element>
+		<element kind="textField" x="200" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(2)]]></expression>
+		</element>
+		<element kind="textField" x="245" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(3)]]></expression>
+		</element>
+		<element kind="textField" x="290" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(4)]]></expression>
+		</element>
+		<element kind="textField" x="335" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(5)]]></expression>
+		</element>
+		<element kind="textField" x="380" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(6)]]></expression>
+		</element>
+		<element kind="textField" x="425" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(7)]]></expression>
+		</element>
+		<element kind="textField" x="470" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(8)]]></expression>
+		</element>
+		<element kind="textField" x="515" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(9)]]></expression>
+		</element>
+		<element kind="textField" x="560" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(10)]]></expression>
+		</element>
+		<element kind="textField" x="605" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(11)]]></expression>
+		</element>
+		<element kind="textField" x="650" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(12)]]></expression>
+		</element>
+		<element kind="textField" x="695" y="0" width="45" height="16" style="Total">
+			<expression><![CDATA[$P{MATRIX_TOTALS}.get(13)]]></expression>
+		</element>
+	</summary>
+</jasperReport>

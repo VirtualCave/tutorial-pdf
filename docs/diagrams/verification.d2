@@ -1,0 +1,19 @@
+...@palette
+direction: right
+
+engine: "Motor\n(PdfGenerator)"
+pdf: "report.pdf\n100 líneas"
+large: "1.000 líneas"
+
+contract: "Contrato de diseño\ntextos, páginas, fuentes,\nenlaces, marcadores" {class: accent}
+visual: "Instantáneas visuales\npágina a página"
+vera: "veraPDF\nPDF/A y PDF/UA-1"
+jmh: "JMH\ntiempo, memoria,\narranque en frío"
+
+engine -> pdf
+engine -> large
+pdf -> contract {class: accent-edge}
+large -> contract: "sin filas perdidas\nni duplicadas"
+pdf -> visual
+pdf -> vera
+engine -> jmh: "100, 1.000\ny 5.000 líneas"

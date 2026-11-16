@@ -1,0 +1,87 @@
+{
+  "scenarios": [
+    {
+      "name": "8-primera-ejecucion",
+      "steps": [
+        {
+          "name": "jbang samples --engines openhtmltopdf,pdfbox",
+          "run": "jbang samples --engines openhtmltopdf,pdfbox",
+          "timeout": 600,
+          "expect": {
+            "exit": 0,
+            "contains": ["| Engine | Pages | KB | PDF/A |", "| openhtmltopdf |", "| pdfbox |", "PDF/A-2A valid"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9-ejecucion-completa",
+      "steps": [
+        {
+          "name": "mvn verify",
+          "run": "mvn verify",
+          "timeout": 900,
+          "expect": {
+            "exit": 0,
+            "contains": ["BUILD SUCCESS"]
+          }
+        },
+        {
+          "name": "jbang samples",
+          "run": "jbang samples",
+          "timeout": 1200,
+          "expect": {
+            "exit": 0,
+            "contains": ["| Engine | Pages | KB | PDF/A |", "| openhtmltopdf |", "| pdfbox |", "| fop |", "PDF/A-2A valid"]
+          }
+        },
+        {
+          "name": "jbang benchmark --quick",
+          "run": "jbang benchmark --quick",
+          "timeout": 1800,
+          "expect": {
+            "exit": 0,
+            "contains": ["| Engine |", "Cold start (ms)", "| openhtmltopdf |", "| pdfbox |"]
+          }
+        },
+        {
+          "name": "jbang charts",
+          "run": "jbang charts",
+          "timeout": 300,
+          "expect": {
+            "exit": 0,
+            "contains": ["scaling.svg", "small-report.svg", "effort.svg", "popularity.svg", "variants.svg"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11-configuraciones-avanzadas",
+      "steps": [
+        {
+          "name": "jbang benchmark --engines itext --variants DEFAULT,UNTAGGED --lines 100,5000 --runs 1",
+          "run": "jbang benchmark --engines itext --variants DEFAULT,UNTAGGED --lines 100,5000 --runs 1",
+          "timeout": 1800,
+          "expect": {
+            "exit": 0,
+            "contains": ["| itext (DEFAULT) |", "| itext (UNTAGGED) |", "5000 lines (ms)"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13-uso-de-cada-libreria",
+      "steps": [
+        {
+          "name": "jbang popularity",
+          "run": "jbang popularity",
+          "timeout": 600,
+          "expect": {
+            "exit": 0,
+            "contains": ["2016:", "2025:", "popularity.csv"]
+          }
+        }
+      ]
+    }
+  ]
+}
