@@ -166,6 +166,7 @@ jbang/
   Benchmark.java             # jbang benchmark: JMH in each module's classpath, with --variants
   Popularity.java            # jbang popularity: Stack Overflow questions per library and year
   Charts.java                # jbang charts: the SVG charts, from the result tables
+  Artwork.java               # jbang artwork: draws the logo and the Christmas decorations with Java 2D
 docs/
   samples/                   # the PDF of every engine
   img/                       # diagrams, page sheets, side-by-side pages and charts/
@@ -193,7 +194,7 @@ Todas las tecnologías generan el mismo **informe de ventas de la campaña de Na
 - **Un árbol de Navidad decorado** al final de las notas.
 - **Fuente Noto Sans embebida**, marcadores, metadatos e idioma del documento.
 
-Los dibujos navideños (la banda, la guirnalda, el paisaje, el acebo y el árbol) son decoración, y eso también se comprueba. Todos son PNG opacos, sin canal alfa, así que valen en cualquier nivel de PDF/A; `ReportAssetsTest` lo verifica. Los tres motores que validan PDF/UA (OpenHTMLtoPDF, iText y FOP) los marcan como artefactos para que el lector de pantalla los ignore, y veraPDF confirma que no rompen la validación. `ReportAssets.Decoration` declara cada dibujo con su fichero y su tamaño impreso en milímetros, para que los nueve motores lo coloquen igual.
+Los dibujos navideños (la banda, la guirnalda, el paisaje, el acebo y el árbol) son decoración, y eso también se comprueba. Todos son PNG opacos, sin canal alfa, así que valen en cualquier nivel de PDF/A; `ReportAssetsTest` lo verifica. Los tres motores que validan PDF/UA (OpenHTMLtoPDF, iText y FOP) los marcan como artefactos para que el lector de pantalla los ignore, y veraPDF confirma que no rompen la validación. `ReportAssets.Decoration` declara cada dibujo con su fichero y su tamaño impreso en milímetros, para que los nueve motores lo coloquen igual. Los dibuja con Java 2D el script `jbang artwork`, que escribe los PNG en `report-model`; para cambiar un dibujo se edita el script y se aprueban de nuevo las instantáneas.
 
 El contenido del informe está en inglés: el código y los textos que genera están en inglés en todo el repositorio, y el informe también prueba fechas e importes con formato fijo, independiente del idioma del equipo.
 

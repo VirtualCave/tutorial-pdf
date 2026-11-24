@@ -16,6 +16,10 @@
       "script-ref": "jbang/Popularity.java",
       "description": "Counts the Stack Overflow questions of each library per year (Stack Exchange API)."
     },
+    "artwork": {
+      "script-ref": "jbang/Artwork.java",
+      "description": "Draws the logo and the Christmas decorations of the report as PNG files."
+    },
     "diagrams": {
       "script-ref": "jbang/Diagrams.java",
       "description": "Renders the D2 diagrams in docs/diagrams to SVG files in docs/img."
