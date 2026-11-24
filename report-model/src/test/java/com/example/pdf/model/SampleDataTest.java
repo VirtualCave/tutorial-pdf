@@ -41,7 +41,7 @@ class SampleDataTest {
             assertThat(region.lines()).extracting(SaleLine::date).isSorted();
             assertThat(region.lines()).extracting(SaleLine::invoice).isSorted();
             assertThat(region.lines()).extracting(SaleLine::date)
-                    .allMatch(d -> !d.isBefore(LocalDate.of(2026, 7, 1)) && !d.isAfter(LocalDate.of(2026, 9, 30)));
+                    .allMatch(d -> !d.isBefore(LocalDate.of(2026, 10, 1)) && !d.isAfter(LocalDate.of(2026, 12, 31)));
         }
     }
 
@@ -51,7 +51,7 @@ class SampleDataTest {
 
         BigDecimal quarterInMatrix = report.monthTotals().subList(9, 12).stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         assertThat(quarterInMatrix).isEqualByComparingTo(report.grandTotal());
-        assertThat(report.months()).hasSize(12).startsWith("Oct 25").endsWith("Sep 26");
+        assertThat(report.months()).hasSize(12).startsWith("Jan 26").endsWith("Dec 26");
     }
 
     @Test

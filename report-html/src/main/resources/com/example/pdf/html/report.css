@@ -21,7 +21,7 @@
         content: "[(${header})]";
         font-family: 'Noto Sans';
         font-size: 7.5pt;
-        color: #5B6478;
+        color: #5F6B63;
         vertical-align: bottom;
         padding-bottom: 4mm;
     }
@@ -29,7 +29,7 @@
         content: "[(${quarter})]";
         font-family: 'Noto Sans';
         font-size: 7.5pt;
-        color: #5B6478;
+        color: #5F6B63;
         vertical-align: bottom;
         padding-bottom: 4mm;
     }
@@ -37,7 +37,7 @@
         content: "[(${confidential})]";
         font-family: 'Noto Sans';
         font-size: 7.5pt;
-        color: #5B6478;
+        color: #5F6B63;
         vertical-align: top;
         padding-top: 4mm;
     }
@@ -45,7 +45,7 @@
         content: "Page " counter(page) " of " counter(pages);
         font-family: 'Noto Sans';
         font-size: 7.5pt;
-        color: #0A1633;
+        color: #123B2A;
         vertical-align: top;
         padding-top: 4mm;
     }
@@ -69,7 +69,9 @@
 
 .cover {
     page: cover;
+    position: relative;
     width: 210mm;
+    height: 296mm;
 }
 
 /*
@@ -106,21 +108,26 @@ body {
     font-family: 'Noto Sans';
     font-size: 9.5pt;
     line-height: 1.45;
-    color: #0A1633;
+    color: #123B2A;
     margin: 0;
 }
 
 h1,
 h2 {
     font-weight: bold;
-    color: #0A1633;
+    color: #123B2A;
 }
 
+/* A holly sprig stands on the right end of the rule under every heading */
 h2 {
     font-size: 17pt;
     margin: 0 0 4mm 0;
     padding-bottom: 2mm;
-    border-bottom: 0.8pt solid #C2185B;
+    border-bottom: 0.8pt solid #C62828;
+    background-image: url("[(${hollyPng})]");
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: 14mm 7mm;
 }
 
 p {
@@ -129,7 +136,7 @@ p {
 }
 
 a {
-    color: #C2185B;
+    color: #C62828;
     text-decoration: none;
 }
 
@@ -142,10 +149,29 @@ a {
     margin-bottom: 1.5mm;
 }
 
+/* A decorated tree with presents closes the notes, centred */
+.notes-tree {
+    width: 60mm;
+    height: 52mm;
+    margin: 12mm auto 0 auto;
+    page-break-inside: avoid;
+    background-image: url("[(${treePng})]");
+    background-repeat: no-repeat;
+    background-size: 60mm 52mm;
+}
+
 /* ---------------------------------------------------------------- cover */
 
+/*
+ * The Christmas drawings are backgrounds, not img elements: OpenHTMLtoPDF tags every img as a Figure, which
+ * PDF/UA requires to have alternative text, while backgrounds are artifacts that screen readers skip.
+ * background-size is CSS 3, but the three engines implement it.
+ */
 .cover-band {
-    background-color: #0A1633;
+    background-color: #123B2A;
+    background-image: url("[(${bandPng})]");
+    background-repeat: no-repeat;
+    background-size: 210mm 135mm;
     height: 105mm;
     padding: 30mm 20mm 0 20mm;
 }
@@ -163,8 +189,32 @@ a {
     margin-top: 8mm;
 }
 
+/* The garland hangs from the band across the full width of the page */
+.cover-garland {
+    width: 210mm;
+    height: 28mm;
+    background-image: url("[(${garlandPng})]");
+    background-repeat: no-repeat;
+    background-size: 210mm 28mm;
+}
+
 .cover-body {
-    padding: 25mm 20mm 0 20mm;
+    padding: 6mm 20mm 0 20mm;
+}
+
+/*
+ * The winter scene stands on the foot of the page whatever height the texts above it take: it is positioned on
+ * the cover, out of the flow. The cover is 296 mm high, one short of A4, so that rounding never adds a page.
+ */
+.cover-scene {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 210mm;
+    height: 50mm;
+    background-image: url("[(${scenePng})]");
+    background-repeat: no-repeat;
+    background-size: 210mm 50mm;
 }
 
 .cover-title {
@@ -175,21 +225,28 @@ a {
 
 .cover-subtitle {
     font-size: 15pt;
-    color: #C2185B;
+    color: #C62828;
     margin-bottom: 10mm;
 }
 
 .cover-rule {
     width: 40mm;
     height: 1.5mm;
-    background-color: #C2185B;
+    background-color: #D4A017;
     margin-bottom: 8mm;
 }
 
 .cover-meta {
     font-size: 10pt;
-    color: #5B6478;
+    color: #5F6B63;
     margin-bottom: 1.5mm;
+}
+
+.cover-greeting {
+    font-size: 16pt;
+    font-weight: bold;
+    color: #C62828;
+    margin-top: 8mm;
 }
 
 /* ---------------------------------------------------------------- contents */
@@ -203,16 +260,16 @@ a {
 .toc li {
     font-size: 11pt;
     padding: 2.5mm 0;
-    border-bottom: 0.5pt dotted #8A93A6;
+    border-bottom: 0.5pt dotted #8F9A92;
 }
 
 .toc a {
-    color: #0A1633;
+    color: #123B2A;
 }
 
 .toc-page {
     float: right;
-    color: #C2185B;
+    color: #C62828;
     font-weight: bold;
 }
 
@@ -235,8 +292,8 @@ a {
 }
 
 .kpi {
-    background-color: #F4F5F8;
-    border-top: 1.2mm solid #C2185B;
+    background-color: #F3F6F1;
+    border-top: 1.2mm solid #C62828;
     border-radius: 2.5mm;
     padding: 3.5mm 4mm;
     vertical-align: top;
@@ -249,7 +306,7 @@ a {
 
 .kpi-label {
     font-size: 8pt;
-    color: #5B6478;
+    color: #5F6B63;
 }
 
 .kpi-value {
@@ -271,15 +328,15 @@ a {
 }
 
 .insight {
-    background-color: #FCEFF4;
-    border-left: 1.5mm solid #C2185B;
+    background-color: #FBECEC;
+    border-left: 1.5mm solid #C62828;
     border-radius: 2mm;
     padding: 4mm 5mm 1mm 5mm;
 }
 
 .insight-title {
     font-weight: bold;
-    color: #C2185B;
+    color: #C62828;
     margin-bottom: 1mm;
 }
 
@@ -296,7 +353,7 @@ a {
 .caption {
     font-size: 8pt;
     font-style: italic;
-    color: #5B6478;
+    color: #5F6B63;
     text-align: center;
 }
 
@@ -319,7 +376,7 @@ table.data tr {
 }
 
 table.data th {
-    background-color: #0A1633;
+    background-color: #123B2A;
     color: #FFFFFF;
     font-weight: bold;
     text-align: left;
@@ -328,15 +385,15 @@ table.data th {
 
 table.data td {
     padding: 1.1mm 2mm;
-    border-bottom: 0.3pt solid #DDE1E8;
+    border-bottom: 0.3pt solid #DCE3DD;
 }
 
 table.data tr.shade td {
-    background-color: #F4F5F8;
+    background-color: #F3F6F1;
 }
 
 table.data tr.group td {
-    background-color: #E3E6EE;
+    background-color: #E1EADF;
     font-weight: bold;
     padding-top: 1.6mm;
     padding-bottom: 1.6mm;
@@ -344,13 +401,13 @@ table.data tr.group td {
 
 table.data tr.subtotal td {
     font-weight: bold;
-    border-top: 0.8pt solid #0A1633;
+    border-top: 0.8pt solid #123B2A;
     border-bottom: 0;
     padding-bottom: 3mm;
 }
 
 table.data tr.grand td {
-    background-color: #C2185B;
+    background-color: #C62828;
     color: #FFFFFF;
     font-weight: bold;
 }
@@ -399,11 +456,11 @@ table.data td.nowrap {
 }
 
 .matrix-table td.quarter {
-    background-color: #FCEFF4;
+    background-color: #FBECEC;
 }
 
 .matrix-table tr.shade td.quarter {
-    background-color: #F6DCE6;
+    background-color: #F4D9D9;
 }
 
 .matrix-table td.strong {

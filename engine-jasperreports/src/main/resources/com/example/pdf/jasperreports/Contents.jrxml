@@ -9,21 +9,23 @@
 -->
 <jasperReport name="Contents" pageWidth="595" pageHeight="842" columnWidth="493" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
 	<import>com.example.pdf.model.ReportText</import>
-	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#123B2A"/>
 	<parameter name="HEADER" class="java.lang.String"/>
 	<parameter name="QUARTER" class="java.lang.String"/>
 	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<!-- PNG bytes. Object, because the JRXML loader of Jasper 7 cannot read back the array class name "[B" -->
+	<parameter name="HOLLY" class="java.lang.Object"/>
 	<parameter name="CONTENTS" class="java.lang.String"/>
 	<field name="label" class="java.lang.String"/>
 	<field name="pageIndex" class="java.lang.Integer"/>
 	<background height="842">
-		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{HEADER}]]></expression>
 		</element>
-		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5F6B63" fontSize="7.5" hTextAlign="Right">
 			<expression><![CDATA[$P{QUARTER}]]></expression>
 		</element>
-		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
 		</element>
 		<!-- Evaluated once the whole book is filled, so the total counts the pages of every part -->
@@ -35,8 +37,11 @@
 		<element kind="textField" x="0" y="62" width="493" height="25" fontSize="17.0" bold="true">
 			<expression><![CDATA[$P{CONTENTS}]]></expression>
 		</element>
-		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
-			<pen lineWidth="0.8"/>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C62828">
+			<pen lineWidth="0.8" lineColor="#C62828"/>
+		</element>
+		<element kind="image" x="453" y="72" width="40" height="20" scaleImage="RetainShape">
+			<expression><![CDATA[$P{HOLLY}]]></expression>
 		</element>
 	</title>
 	<pageHeader height="62">
@@ -54,12 +59,12 @@
 			  number adds one, the cover page and the pages of this part. Auto evaluation reads the field now and
 			  PAGE_NUMBER when the part ends, once its page count is known.
 			-->
-			<element kind="textField" x="420" y="0" width="73" height="30" forecolor="#C2185B" fontSize="11.0" bold="true" hTextAlign="Right" linkType="LocalAnchor" evaluationTime="Auto">
+			<element kind="textField" x="420" y="0" width="73" height="30" forecolor="#C62828" fontSize="11.0" bold="true" hTextAlign="Right" linkType="LocalAnchor" evaluationTime="Auto">
 				<box topPadding="7"/>
 				<expression><![CDATA[$F{pageIndex} + 2 + $V{PAGE_NUMBER}]]></expression>
 				<hyperlinkAnchorExpression><![CDATA[$F{label}]]></hyperlinkAnchorExpression>
 			</element>
-			<element kind="line" x="0" y="29" width="493" height="1" forecolor="#8A93A6">
+			<element kind="line" x="0" y="29" width="493" height="1" forecolor="#8F9A92">
 				<pen lineWidth="0.5" lineStyle="Dotted"/>
 			</element>
 		</band>

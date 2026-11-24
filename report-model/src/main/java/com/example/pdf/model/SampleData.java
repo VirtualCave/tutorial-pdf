@@ -27,8 +27,9 @@ public final class SampleData {
     /** Lines of the reference document: about four pages of detail table. */
     public static final int DEFAULT_LINES = 100;
 
-    public static final LocalDate QUARTER_START = LocalDate.of(2026, 7, 1);
-    public static final String QUARTER = "Q3 2026";
+    /** The Christmas campaign: the fourth quarter, from October to December. */
+    public static final LocalDate QUARTER_START = LocalDate.of(2026, 10, 1);
+    public static final String QUARTER = "Q4 2026";
     public static final List<String> REGIONS = List.of("North", "South", "East", "West", "Centre");
 
     private static final long SEED = 42;
@@ -45,16 +46,16 @@ public final class SampleData {
     }
 
     private static final List<Product> PRODUCTS = List.of(
-            new Product("Copper cable 2.5 mm² (100 m)", new BigDecimal("49.90")),
-            new Product("LED panel 60x60 40 W", new BigDecimal("32.50")),
-            new Product("Circuit breaker 16 A", new BigDecimal("8.75")),
-            new Product("Smart thermostat", new BigDecimal("119.00")),
-            new Product("Industrial socket IP67", new BigDecimal("24.30")),
-            new Product("Cable tray 3 m", new BigDecimal("18.60")),
-            new Product("Solar inverter 5 kW", new BigDecimal("1249.00")),
-            new Product("Motion sensor", new BigDecimal("21.40")),
-            new Product("Distribution board 24 modules", new BigDecimal("89.90")),
-            new Product("Emergency light 3 h", new BigDecimal("37.80")));
+            new Product("LED fairy lights 10 m", new BigDecimal("19.90")),
+            new Product("Artificial fir tree 180 cm", new BigDecimal("89.90")),
+            new Product("Glass bauble set (12 pcs)", new BigDecimal("14.50")),
+            new Product("Wooden advent calendar", new BigDecimal("29.90")),
+            new Product("Nativity scene 11 figures", new BigDecimal("59.00")),
+            new Product("Outdoor light curtain IP44", new BigDecimal("37.80")),
+            new Product("Illuminated sleigh 2 m", new BigDecimal("1249.00")),
+            new Product("Star tree topper Ø 25 cm", new BigDecimal("21.40")),
+            new Product("Christmas wreath 40 cm", new BigDecimal("32.50")),
+            new Product("Snow spray 250 ml", new BigDecimal("6.75")));
 
     private SampleData() {
     }
@@ -153,16 +154,17 @@ public final class SampleData {
         RegionSales worst = regions.stream().min(Comparator.comparing(RegionSales::subtotal)).orElseThrow();
         ProductMonthRow topProduct = matrix.stream().max(Comparator.comparing(SampleData::quarterAmount)).orElseThrow();
         String first = String.format(Locale.ROOT,
-                "%s closed %s with %s of revenue from %s invoices, %s against the previous quarter. "
-                        + "%s was the strongest region with %s, %s of the total, and %s the weakest with %s.",
+                "%s closed %s with %s of revenue from %s invoices, %s against the Christmas campaign of 2025. "
+                        + "%s was the strongest region with %s, %s of the total, "
+                        + "and %s the weakest with %s.",
                 ReportText.COMPANY, QUARTER, Formats.money(total), Formats.number(lineCount),
                 Formats.change(revenueChange), best.region(), Formats.money(best.subtotal()),
                 Formats.share(best.subtotal(), total), worst.region(), Formats.money(worst.subtotal()));
         String second = String.format(Locale.ROOT,
-                "The product with the highest revenue was the %s, with %s in the quarter. The detail table lists "
-                        + "every invoice of the quarter, and the product matrix compares the quarter with the "
+                "The product with the highest revenue, %s, brought in %s from October to December. The detail "
+                        + "table lists every invoice of the campaign, and the product matrix compares it with the "
                         + "nine months before it.",
-                topProduct.product().toLowerCase(Locale.ROOT), Formats.money(quarterAmount(topProduct)));
+                topProduct.product(), Formats.money(quarterAmount(topProduct)));
         return List.of(first, second);
     }
 
@@ -170,7 +172,7 @@ public final class SampleData {
         List<RegionSales> sorted = regions.stream().sorted(Comparator.comparing(RegionSales::subtotal).reversed()).toList();
         BigDecimal topTwo = sorted.get(0).subtotal().add(sorted.get(1).subtotal());
         return String.format(Locale.ROOT, "The two strongest regions, %s and %s, bring in %s of the revenue of the "
-                        + "quarter: their largest orders decide the result more than any other factor.",
+                        + "campaign: their largest orders decide the result more than any other factor.",
                 sorted.get(0).region(), sorted.get(1).region(), Formats.share(topTwo, total));
     }
 

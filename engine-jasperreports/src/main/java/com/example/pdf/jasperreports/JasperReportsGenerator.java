@@ -146,6 +146,10 @@ public final class JasperReportsGenerator implements PdfGenerator {
         texts.put("CONFIDENTIAL", ReportText.CONFIDENTIAL);
 
         texts.put("LOGO", ReportAssets.logoPng());
+        for (ReportAssets.Decoration decoration : ReportAssets.Decoration.values()) {
+            texts.put(decoration.name(), decoration.png());
+        }
+        texts.put("GREETING", ReportText.GREETING);
         texts.put("COMPANY", ReportText.COMPANY);
         texts.put("TITLE", ReportText.TITLE);
         texts.put("SUBTITLE_LINE", report.quarter() + " · " + ReportText.SUBTITLE);

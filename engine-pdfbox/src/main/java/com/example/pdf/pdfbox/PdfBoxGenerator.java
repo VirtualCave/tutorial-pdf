@@ -33,6 +33,7 @@ import com.example.pdf.model.PdfGenerator;
 import com.example.pdf.model.ProductMonthRow;
 import com.example.pdf.model.RegionSales;
 import com.example.pdf.model.ReportAssets;
+import com.example.pdf.model.ReportAssets.Decoration;
 import com.example.pdf.model.ReportText;
 import com.example.pdf.model.SaleLine;
 import com.example.pdf.model.SalesReport;
@@ -76,10 +77,11 @@ public final class PdfBoxGenerator implements PdfGenerator {
         try (PDDocument document = new PDDocument()) {
             document.setVersion(1.7f);
             Fonts fonts = Fonts.load(document, parsedFonts);
+            Decorations decorations = new Decorations(document);
             Map<Section, PDPage> sectionPages = new EnumMap<>(Section.class);
             PDPage contentsPage;
             List<PDPage> pages;
-            try (Canvas canvas = new Canvas(document, fonts)) {
+            try (Canvas canvas = new Canvas(document, fonts, decorations)) {
                 cover(canvas, report);
                 contentsPage = canvas.newPage(false);
                 summary(canvas, report, sectionPages);
@@ -89,8 +91,8 @@ public final class PdfBoxGenerator implements PdfGenerator {
                 notes(canvas, sectionPages);
                 pages = List.copyOf(canvas.pages());
             }
-            contents(document, fonts, contentsPage, sectionPages, pages);
-            headersAndFooters(document, fonts, report, pages);
+            contents(document, fonts, decorations, contentsPage, sectionPages, pages);
+            headersAndFooters(document, fonts, decorations, report, pages);
             outline(document, sectionPages);
             document.getDocumentCatalog().setLanguage(ReportText.LANGUAGE);
             PdfAMetadata.apply(document, ReportText.documentTitle(report), ReportText.AUTHOR,
@@ -112,31 +114,42 @@ public final class PdfBoxGenerator implements PdfGenerator {
         float pageHeight = page.getMediaBox().getHeight();
         Fonts fonts = canvas.fonts;
 
-        float bandHeight = mm(135);
-        canvas.fill(Theme.NAVY, 0, pageHeight - bandHeight, pageWidth, bandHeight);
+        // The band is a drawing of snow and stars on pine; the logo and the company name go on top of it
+        float bandHeight = mm(Decoration.BAND.heightMm());
+        canvas.image(canvas.decorations.get(Decoration.BAND), 0, pageHeight - bandHeight, pageWidth, bandHeight);
         PDImageXObject logo = PDImageXObject.createFromByteArray(canvas.document, ReportAssets.logoPng(), "logo.png");
         canvas.image(logo, mm(20), pageHeight - mm(60), mm(30), mm(30));
         float top = pageHeight - mm(68);
         Paragraphs.draw(canvas, ReportText.COMPANY, fonts.bold(), 13, 13 * 1.45f, Theme.WHITE, mm(20), top, mm(170),
                 Paragraphs.Align.LEFT);
 
-        top = pageHeight - bandHeight - mm(25);
-        top -= Paragraphs.draw(canvas, ReportText.TITLE, fonts.bold(), 34, 34 * 1.15f, Theme.NAVY, mm(20), top,
+        // The garland hangs from the band across the full width of the page
+        float garlandHeight = mm(Decoration.GARLAND.heightMm());
+        canvas.image(canvas.decorations.get(Decoration.GARLAND), 0, pageHeight - bandHeight - garlandHeight,
+                pageWidth, garlandHeight);
+        // The winter scene stands on the bottom edge of the page
+        canvas.image(canvas.decorations.get(Decoration.SCENE), 0, 0, pageWidth, mm(Decoration.SCENE.heightMm()));
+
+        top = pageHeight - bandHeight - garlandHeight - mm(6);
+        top -= Paragraphs.draw(canvas, ReportText.TITLE, fonts.bold(), 34, 34 * 1.15f, Theme.PINE, mm(20), top,
                 mm(170), Paragraphs.Align.LEFT) + mm(4);
         top -= Paragraphs.draw(canvas, report.quarter() + " · " + ReportText.SUBTITLE, fonts.regular(), 15,
-                15 * 1.45f, Theme.MAGENTA, mm(20), top, mm(170), Paragraphs.Align.LEFT) + mm(10);
-        canvas.fill(Theme.MAGENTA, mm(20), top - mm(1.5), mm(40), mm(1.5));
+                15 * 1.45f, Theme.CRIMSON, mm(20), top, mm(170), Paragraphs.Align.LEFT) + mm(10);
+        canvas.fill(Theme.GOLD, mm(20), top - mm(1.5), mm(40), mm(1.5));
         top -= mm(1.5) + mm(8);
         for (String meta : List.of(ReportText.PREPARED_BY, ReportText.CONFIDENTIAL)) {
             top -= Paragraphs.draw(canvas, meta, fonts.regular(), 10, 10 * 1.45f, Theme.GREY_TEXT, mm(20), top,
                     mm(170), Paragraphs.Align.LEFT) + mm(1.5);
         }
+        top -= mm(8) - mm(1.5);
+        Paragraphs.draw(canvas, ReportText.GREETING, fonts.bold(), 16, 16 * 1.45f, Theme.CRIMSON, mm(20), top,
+                mm(170), Paragraphs.Align.LEFT);
     }
 
     /** Second pass: the contents page, now that the page of each section is known. */
-    private static void contents(PDDocument document, Fonts fonts, PDPage page, Map<Section, PDPage> sectionPages,
-                                 List<PDPage> pages) throws IOException {
-        try (Canvas canvas = new Canvas(document, fonts)) {
+    private static void contents(PDDocument document, Fonts fonts, Decorations decorations, PDPage page,
+                                 Map<Section, PDPage> sectionPages, List<PDPage> pages) throws IOException {
+        try (Canvas canvas = new Canvas(document, fonts, decorations)) {
             canvas.appendTo(page);
             heading(canvas, ReportText.CONTENTS);
             canvas.moveDown(mm(6) - mm(4));
@@ -146,9 +159,9 @@ public final class PdfBoxGenerator implements PdfGenerator {
                 PDPage target = sectionPages.get(section);
                 float top = canvas.y();
                 float baseline = top - mm(2.5) - Fonts.baselineOffset(fonts.regular(), 11, leading);
-                canvas.text(section.heading(), fonts.regular(), 11, Theme.NAVY, canvas.left(), baseline);
+                canvas.text(section.heading(), fonts.regular(), 11, Theme.PINE, canvas.left(), baseline);
                 String number = String.valueOf(pages.indexOf(target) + 1);
-                canvas.text(number, fonts.bold(), 11, Theme.MAGENTA,
+                canvas.text(number, fonts.bold(), 11, Theme.CRIMSON,
                         canvas.left() + canvas.width() - Fonts.width(fonts.bold(), 11, number), baseline);
                 canvas.dottedLine(Theme.GREY_LINE, 0.5f, canvas.left(), top - rowHeight,
                         canvas.left() + canvas.width(), top - rowHeight);
@@ -184,14 +197,14 @@ public final class PdfBoxGenerator implements PdfGenerator {
             Kpi kpi = kpis.get(i);
             float x = canvas.left() + i * (cardWidth + gap);
             canvas.fillRounded(Theme.SHADE, x, bottom, cardWidth, height, mm(2.5));
-            canvas.fillRoundedBorder(Theme.MAGENTA, x, bottom, cardWidth, height, mm(2.5),
+            canvas.fillRoundedBorder(Theme.CRIMSON, x, bottom, cardWidth, height, mm(2.5),
                     x, bottom + height - border, cardWidth, border);
             float top = canvas.y() - border - mm(3.5);
             float textX = x + mm(4);
             float textWidth = cardWidth - mm(8);
             top -= Paragraphs.draw(canvas, kpi.label(), fonts.regular(), 8, 8 * 1.45f, Theme.GREY_TEXT, textX, top,
                     textWidth, Paragraphs.Align.LEFT);
-            top -= Paragraphs.draw(canvas, kpi.value(), fonts.bold(), 13, 13 * 1.45f, Theme.NAVY, textX, top,
+            top -= Paragraphs.draw(canvas, kpi.value(), fonts.bold(), 13, 13 * 1.45f, Theme.PINE, textX, top,
                     textWidth, Paragraphs.Align.LEFT);
             Paragraphs.draw(canvas, kpi.change(), fonts.bold(), 8.5f, 8.5f * 1.45f,
                     kpi.positive() ? Theme.GREEN : Theme.RED, textX, top, textWidth, Paragraphs.Align.LEFT);
@@ -208,13 +221,13 @@ public final class PdfBoxGenerator implements PdfGenerator {
         canvas.ensureSpace(height);
         float bottom = canvas.y() - height;
         canvas.fillRounded(Theme.PINK, canvas.left(), bottom, canvas.width(), height, mm(2));
-        canvas.fillRoundedBorder(Theme.MAGENTA, canvas.left(), bottom, canvas.width(), height, mm(2),
+        canvas.fillRoundedBorder(Theme.CRIMSON, canvas.left(), bottom, canvas.width(), height, mm(2),
                 canvas.left(), bottom, border, height);
         float x = canvas.left() + border + mm(5);
         float top = canvas.y() - mm(4);
-        top -= Paragraphs.draw(canvas, ReportText.INSIGHT_TITLE, fonts.bold(), BODY_SIZE, BODY_LEADING, Theme.MAGENTA,
+        top -= Paragraphs.draw(canvas, ReportText.INSIGHT_TITLE, fonts.bold(), BODY_SIZE, BODY_LEADING, Theme.CRIMSON,
                 x, top, textWidth, Paragraphs.Align.LEFT) + mm(1);
-        Paragraphs.draw(canvas, insight, fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.NAVY, x, top, textWidth,
+        Paragraphs.draw(canvas, insight, fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.PINE, x, top, textWidth,
                 Paragraphs.Align.JUSTIFY);
         canvas.moveDown(height);
     }
@@ -324,8 +337,8 @@ public final class PdfBoxGenerator implements PdfGenerator {
             float height = Paragraphs.height(bullet, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, canvas.width() - indent);
             canvas.ensureSpace(height);
             float baseline = canvas.y() - Fonts.baselineOffset(canvas.fonts.regular(), BODY_SIZE, BODY_LEADING);
-            canvas.text("•", canvas.fonts.regular(), BODY_SIZE, Theme.NAVY, canvas.left() + indent - mm(3.5), baseline);
-            Paragraphs.draw(canvas, bullet, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.NAVY,
+            canvas.text("•", canvas.fonts.regular(), BODY_SIZE, Theme.PINE, canvas.left() + indent - mm(3.5), baseline);
+            Paragraphs.draw(canvas, bullet, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.PINE,
                     canvas.left() + indent, canvas.y(), canvas.width() - indent, Paragraphs.Align.JUSTIFY);
             canvas.moveDown(height + mm(1.5));
         }
@@ -335,10 +348,19 @@ public final class PdfBoxGenerator implements PdfGenerator {
         float width = Fonts.width(canvas.fonts.regular(), BODY_SIZE, ReportText.DASHBOARD_TEXT);
         canvas.ensureSpace(BODY_LEADING);
         Paragraphs.draw(canvas, ReportText.DASHBOARD_TEXT, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING,
-                Theme.MAGENTA, canvas.left(), canvas.y(), canvas.width(), Paragraphs.Align.LEFT);
+                Theme.CRIMSON, canvas.left(), canvas.y(), canvas.width(), Paragraphs.Align.LEFT);
         canvas.page().getAnnotations().add(link(new PDRectangle(canvas.left(), canvas.y() - BODY_LEADING, width,
                 BODY_LEADING), null, ReportText.DASHBOARD_URL));
         canvas.moveDown(BODY_LEADING);
+
+        // A decorated tree closes the notes, centred
+        float treeWidth = mm(Decoration.TREE.widthMm());
+        float treeHeight = mm(Decoration.TREE.heightMm());
+        canvas.moveDown(mm(ReportAssets.TREE_GAP_MM));
+        canvas.ensureSpace(treeHeight);
+        canvas.image(canvas.decorations.get(Decoration.TREE), canvas.left() + (canvas.width() - treeWidth) / 2,
+                canvas.y() - treeHeight, treeWidth, treeHeight);
+        canvas.moveDown(treeHeight);
     }
 
     // ------------------------------------------------------------------ building blocks
@@ -349,22 +371,26 @@ public final class PdfBoxGenerator implements PdfGenerator {
         heading(canvas, section.heading());
     }
 
-    /** An h2 of the stylesheet: 17 pt bold, a magenta rule 2 mm below and 4 mm of space after it. */
+    /** An h2 of the stylesheet: 17 pt bold, a red rule 2 mm below and 4 mm of space after it. */
     private static void heading(Canvas canvas, String text) throws IOException {
         PDFont bold = canvas.fonts.bold();
         float leading = Theme.H2_SIZE * 1.45f;
         float top = canvas.y();
-        canvas.text(text, bold, Theme.H2_SIZE, Theme.NAVY, canvas.left(),
+        canvas.text(text, bold, Theme.H2_SIZE, Theme.PINE, canvas.left(),
                 top - Fonts.baselineOffset(bold, Theme.H2_SIZE, leading));
         float rule = top - leading - mm(2);
-        canvas.line(Theme.MAGENTA, 0.8f, canvas.left(), rule, canvas.left() + canvas.width(), rule);
+        canvas.line(Theme.CRIMSON, 0.8f, canvas.left(), rule, canvas.left() + canvas.width(), rule);
+        // The holly sprig stands on the right end of the rule
+        float hollyWidth = mm(Decoration.HOLLY.widthMm());
+        canvas.image(canvas.decorations.get(Decoration.HOLLY), canvas.left() + canvas.width() - hollyWidth,
+                rule + 0.4f, hollyWidth, mm(Decoration.HOLLY.heightMm()));
         canvas.moveDown(leading + mm(2) + mm(4));
     }
 
     private static void paragraph(Canvas canvas, String text) throws IOException {
         float height = Paragraphs.height(text, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, canvas.width());
         canvas.ensureSpace(height);
-        Paragraphs.draw(canvas, text, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.NAVY, canvas.left(),
+        Paragraphs.draw(canvas, text, canvas.fonts.regular(), BODY_SIZE, BODY_LEADING, Theme.PINE, canvas.left(),
                 canvas.y(), canvas.width(), Paragraphs.Align.JUSTIFY);
         canvas.moveDown(height + PARAGRAPH_GAP);
     }
@@ -376,12 +402,12 @@ public final class PdfBoxGenerator implements PdfGenerator {
     // ------------------------------------------------------------------ second pass: page furniture
 
     /** Every page but the cover gets the header and "Page X of Y", now that Y is known. */
-    private static void headersAndFooters(PDDocument document, Fonts fonts, SalesReport report, List<PDPage> pages)
-            throws IOException {
+    private static void headersAndFooters(PDDocument document, Fonts fonts, Decorations decorations,
+                                          SalesReport report, List<PDPage> pages) throws IOException {
         PDFont font = fonts.regular();
         float size = MARGIN_TEXT_SIZE;
         float leading = size * 1.45f;
-        try (Canvas canvas = new Canvas(document, fonts)) {
+        try (Canvas canvas = new Canvas(document, fonts, decorations)) {
             for (int i = 1; i < pages.size(); i++) {
                 canvas.appendTo(pages.get(i));
                 float right = canvas.left() + canvas.width();
@@ -392,7 +418,7 @@ public final class PdfBoxGenerator implements PdfGenerator {
                 float footerBaseline = MARGIN_BOTTOM - mm(4) - Fonts.baselineOffset(font, size, leading);
                 canvas.text(ReportText.CONFIDENTIAL, font, size, Theme.GREY_TEXT, canvas.left(), footerBaseline);
                 String pageOf = ReportText.pageOf(i + 1, pages.size());
-                canvas.text(pageOf, font, size, Theme.NAVY, right - Fonts.width(font, size, pageOf), footerBaseline);
+                canvas.text(pageOf, font, size, Theme.PINE, right - Fonts.width(font, size, pageOf), footerBaseline);
             }
         }
     }

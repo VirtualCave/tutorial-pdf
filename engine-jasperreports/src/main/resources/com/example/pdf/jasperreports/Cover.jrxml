@@ -1,17 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The cover: a page without margins, header or footer. Every position is absolute, in points. -->
 <jasperReport name="Cover" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
-	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#123B2A"/>
 	<!-- PNG bytes. Object, because the JRXML loader of Jasper 7 cannot read back the array class name "[B" -->
 	<parameter name="LOGO" class="java.lang.Object"/>
+	<parameter name="BAND" class="java.lang.Object"/>
+	<parameter name="GARLAND" class="java.lang.Object"/>
+	<parameter name="SCENE" class="java.lang.Object"/>
+	<parameter name="GREETING" class="java.lang.String"/>
 	<parameter name="COMPANY" class="java.lang.String"/>
 	<parameter name="TITLE" class="java.lang.String"/>
 	<parameter name="SUBTITLE_LINE" class="java.lang.String"/>
 	<parameter name="PREPARED_BY" class="java.lang.String"/>
 	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
 	<title height="842">
-		<element kind="rectangle" x="0" y="0" width="595" height="383" forecolor="#0A1633" backcolor="#0A1633">
+		<element kind="rectangle" x="0" y="0" width="595" height="383" forecolor="#123B2A" backcolor="#123B2A">
 			<pen lineWidth="0.0"/>
+		</element>
+		<!-- The band illustration: 210 x 135 mm from the top of the page, over the solid fill -->
+		<element kind="image" x="0" y="0" width="595" height="383" scaleImage="FillFrame">
+			<expression><![CDATA[$P{BAND}]]></expression>
+		</element>
+		<!-- 210 x 28 mm right below the band -->
+		<element kind="image" x="0" y="383" width="595" height="79" scaleImage="FillFrame">
+			<expression><![CDATA[$P{GARLAND}]]></expression>
 		</element>
 		<element kind="image" x="57" y="85" width="85" height="85" scaleImage="RetainShape">
 			<expression><![CDATA[$P{LOGO}]]></expression>
@@ -20,20 +32,28 @@
 			<expression><![CDATA[$P{COMPANY}]]></expression>
 		</element>
 		<!-- Jasper drops a line that does not fit the element height: 34 pt Noto Sans needs 47 pt, not 40 -->
-		<element kind="textField" x="57" y="447" width="482" height="47" fontSize="34.0" bold="true">
+		<element kind="textField" x="57" y="472" width="482" height="47" fontSize="34.0" bold="true">
 			<expression><![CDATA[$P{TITLE}]]></expression>
 		</element>
-		<element kind="textField" x="57" y="504" width="482" height="22" forecolor="#C2185B" fontSize="15.0">
+		<element kind="textField" x="57" y="529" width="482" height="22" forecolor="#C62828" fontSize="15.0">
 			<expression><![CDATA[$P{SUBTITLE_LINE}]]></expression>
 		</element>
-		<element kind="rectangle" x="57" y="555" width="113" height="4" forecolor="#C2185B" backcolor="#C2185B">
+		<element kind="rectangle" x="57" y="580" width="113" height="4" forecolor="#D4A017" backcolor="#D4A017">
 			<pen lineWidth="0.0"/>
 		</element>
-		<element kind="textField" x="57" y="582" width="482" height="15" forecolor="#5B6478" fontSize="10.0">
+		<element kind="textField" x="57" y="607" width="482" height="15" forecolor="#5F6B63" fontSize="10.0">
 			<expression><![CDATA[$P{PREPARED_BY}]]></expression>
 		</element>
-		<element kind="textField" x="57" y="601" width="482" height="15" forecolor="#5B6478" fontSize="10.0">
+		<element kind="textField" x="57" y="626" width="482" height="15" forecolor="#5F6B63" fontSize="10.0">
 			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
+		</element>
+		<!-- 8 mm below the second meta line; 16 pt Noto Sans bold needs about 28 pt -->
+		<element kind="textField" x="57" y="664" width="482" height="28" forecolor="#C62828" fontSize="16.0" bold="true">
+			<expression><![CDATA[$P{GREETING}]]></expression>
+		</element>
+		<!-- 210 x 50 mm, its bottom edge on the bottom of the page -->
+		<element kind="image" x="0" y="700" width="595" height="142" scaleImage="FillFrame">
+			<expression><![CDATA[$P{SCENE}]]></expression>
 		</element>
 	</title>
 </jasperReport>

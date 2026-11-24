@@ -51,7 +51,7 @@ public class Samples implements Callable<Integer> {
     private static final Map<String, String> COMPARED_PAGES = new LinkedHashMap<>();
 
     static {
-        COMPARED_PAGES.put("Quarterly Sales Report", "cover");
+        COMPARED_PAGES.put("Christmas Sales Report", "cover");
         COMPARED_PAGES.put("1. Executive summary", "summary");
         COMPARED_PAGES.put("3. Sales detail", "detail");
         COMPARED_PAGES.put("4. Product sales by month", "matrix");

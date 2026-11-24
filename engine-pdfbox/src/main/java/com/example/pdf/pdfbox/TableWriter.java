@@ -93,7 +93,7 @@ final class TableWriter {
 
         switch (row.style()) {
             case NORMAL, SHADE -> canvas.line(Theme.RULE, 0.3f, canvas.left(), bottom, canvas.left() + tableWidth, bottom);
-            case SUBTOTAL -> canvas.line(Theme.NAVY, 0.8f, canvas.left(), top, canvas.left() + tableWidth, top);
+            case SUBTOTAL -> canvas.line(Theme.PINE, 0.8f, canvas.left(), top, canvas.left() + tableWidth, top);
             default -> {
             }
         }
@@ -139,16 +139,16 @@ final class TableWriter {
 
     private static Color background(Style style) {
         return switch (style) {
-            case HEADER -> Theme.NAVY;
+            case HEADER -> Theme.PINE;
             case SHADE -> Theme.SHADE;
             case GROUP -> Theme.GROUP;
-            case GRAND -> Theme.MAGENTA;
+            case GRAND -> Theme.CRIMSON;
             default -> null;
         };
     }
 
     private static Color textColor(Style style) {
-        return style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.NAVY;
+        return style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.PINE;
     }
 
     /** Builds a row from plain texts, one per column. */

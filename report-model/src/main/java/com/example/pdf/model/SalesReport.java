@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Everything the quarterly sales report shows. Texts that do not depend on the data live in {@link ReportText}.
+ * Everything the Christmas sales report shows. Texts that do not depend on the data live in {@link ReportText}.
  *
- * @param quarter  the period, for example {@code Q3 2026}
+ * @param quarter  the period, for example {@code Q4 2026}
  * @param summary  the paragraphs of the executive summary
  * @param insight  the text of the highlighted box that closes the executive summary
  * @param months   the twelve column labels of the product matrix

@@ -75,7 +75,7 @@ final class Tables {
     private Cell cell(Style style, String text, int column, Color background, boolean bold, int span) {
         boolean plain = style == Style.NORMAL || style == Style.SHADE;
         PdfFont font = bold || !plain ? theme.bold : theme.regular;
-        Color color = style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.NAVY;
+        Color color = style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.PINE;
         Cell cell = new Cell(1, span).setKeepTogether(true);
         // An empty paragraph leaves the cell out of the structure tree, and PDF/UA then counts a row with a
         // missing column; an empty cell is still tagged as TD
@@ -91,10 +91,10 @@ final class Tables {
             cell.setTextAlignment(TextAlignment.RIGHT);
         }
         Color fill = background != null ? background : switch (style) {
-            case HEADER -> Theme.NAVY;
+            case HEADER -> Theme.PINE;
             case SHADE -> Theme.SHADE;
             case GROUP -> Theme.GROUP;
-            case GRAND -> Theme.MAGENTA;
+            case GRAND -> Theme.CRIMSON;
             default -> null;
         };
         if (fill != null) {
@@ -104,7 +104,7 @@ final class Tables {
         if (plain) {
             cell.setBorderBottom(new SolidBorder(Theme.RULE, 0.3f));
         } else if (style == Style.SUBTOTAL) {
-            cell.setBorderTop(new SolidBorder(Theme.NAVY, 0.8f));
+            cell.setBorderTop(new SolidBorder(Theme.PINE, 0.8f));
         }
         return cell;
     }

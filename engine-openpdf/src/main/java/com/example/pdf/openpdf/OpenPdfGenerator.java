@@ -139,14 +139,18 @@ public final class OpenPdfGenerator implements PdfGenerator {
         float width = PageSize.A4.getWidth();
         float height = PageSize.A4.getHeight();
         PdfContentByte under = writer.getDirectContentUnder();
-        float band = mm(135);
-        under.setColorFill(Theme.NAVY);
+        float band = mm(ReportAssets.Decoration.BAND.heightMm());
+        float garland = mm(ReportAssets.Decoration.GARLAND.heightMm());
+        under.setColorFill(Theme.PINE);
         under.rectangle(0, height - band, width, band);
         under.fill();
+        theme.draw(under, ReportAssets.Decoration.BAND, 0, height - band);
+        theme.draw(under, ReportAssets.Decoration.GARLAND, 0, height - band - garland);
+        theme.draw(under, ReportAssets.Decoration.SCENE, 0, 0);
 
         // OpenPDF rejects the soft mask (alpha channel) of an image under every PDF/A level, although PDF/A-2
-        // allows it: the logo is flattened onto the navy band it sits on, which looks the same
-        Image logo = Image.getInstance(ImageIO.read(new ByteArrayInputStream(ReportAssets.logoPng())), Theme.NAVY);
+        // allows it: the logo is flattened onto the pine band it sits on, which looks the same
+        Image logo = Image.getInstance(ImageIO.read(new ByteArrayInputStream(ReportAssets.logoPng())), Theme.PINE);
         logo.scaleAbsolute(mm(30), mm(30));
         logo.setAbsolutePosition(mm(20), height - mm(60));
         logo.setAlt(ReportText.LOGO_ALT);
@@ -155,13 +159,13 @@ public final class OpenPdfGenerator implements PdfGenerator {
         PdfContentByte canvas = writer.getDirectContent();
         float top = height - mm(68);
         line(canvas, ReportText.COMPANY, theme.bold, 13, Theme.WHITE, mm(20), top, 13 * LINE_HEIGHT);
-        top = height - band - mm(25);
-        line(canvas, ReportText.TITLE, theme.bold, 34, Theme.NAVY, mm(20), top, 34 * 1.15f);
+        top = height - band - garland - mm(6);
+        line(canvas, ReportText.TITLE, theme.bold, 34, Theme.PINE, mm(20), top, 34 * 1.15f);
         top -= 34 * 1.15f + mm(4);
-        line(canvas, report.quarter() + " · " + ReportText.SUBTITLE, theme.regular, 15, Theme.MAGENTA, mm(20), top,
+        line(canvas, report.quarter() + " · " + ReportText.SUBTITLE, theme.regular, 15, Theme.CRIMSON, mm(20), top,
                 15 * LINE_HEIGHT);
         top -= 15 * LINE_HEIGHT + mm(10);
-        canvas.setColorFill(Theme.MAGENTA);
+        canvas.setColorFill(Theme.GOLD);
         canvas.rectangle(mm(20), top - mm(1.5), mm(40), mm(1.5));
         canvas.fill();
         top -= mm(1.5) + mm(8);
@@ -169,6 +173,8 @@ public final class OpenPdfGenerator implements PdfGenerator {
             line(canvas, meta, theme.regular, 10, Theme.GREY_TEXT, mm(20), top, 10 * LINE_HEIGHT);
             top -= 10 * LINE_HEIGHT + mm(1.5);
         }
+        top -= mm(8) - mm(1.5);
+        line(canvas, ReportText.GREETING, theme.bold, 16, Theme.CRIMSON, mm(20), top, 16 * LINE_HEIGHT);
     }
 
     /**
@@ -181,9 +187,9 @@ public final class OpenPdfGenerator implements PdfGenerator {
         float right = PageSize.A4.getWidth() - MARGIN_RIGHT;
         float top = PageSize.A4.getHeight() - MARGIN_TOP;
         float leading = Theme.H2_SIZE * LINE_HEIGHT;
-        line(canvas, ReportText.CONTENTS, theme.bold, Theme.H2_SIZE, Theme.NAVY, left, top, leading);
+        line(canvas, ReportText.CONTENTS, theme.bold, Theme.H2_SIZE, Theme.PINE, left, top, leading);
         top -= leading + mm(2);
-        rule(canvas, Theme.MAGENTA, 0.8f, left, right, top, false);
+        rule(canvas, Theme.CRIMSON, 0.8f, left, right, top, false);
         top -= mm(6);
 
         float size = 11;
@@ -191,7 +197,7 @@ public final class OpenPdfGenerator implements PdfGenerator {
         float rowHeight = leading + mm(5);
         for (Section section : Section.values()) {
             float baseline = top - mm(2.5) - Theme.baselineOffset(theme.regular, size, leading);
-            line(canvas, section.heading(), theme.regular, size, Theme.NAVY, left, top - mm(2.5), leading);
+            line(canvas, section.heading(), theme.regular, size, Theme.PINE, left, top - mm(2.5), leading);
             furniture.placeSectionNumber(writer, section, right, baseline, size);
             rule(canvas, Theme.GREY_LINE, 0.5f, left, right, top - rowHeight, true);
             // An annotation of our own instead of canvas.setAction: PDF/A requires the print flag, which
@@ -223,9 +229,9 @@ public final class OpenPdfGenerator implements PdfGenerator {
         box.setPaddingLeft(mm(1.5) + mm(5));
         box.setPaddingRight(mm(5));
         box.setPaddingBottom(mm(1));
-        box.setCellEvent(new RoundedBox(Theme.PINK, Theme.MAGENTA, RoundedBox.Side.LEFT, mm(1.5), mm(2)));
+        box.setCellEvent(new RoundedBox(Theme.PINK, Theme.CRIMSON, RoundedBox.Side.LEFT, mm(1.5), mm(2)));
         Paragraph title = new Paragraph(BODY_SIZE * LINE_HEIGHT, ReportText.INSIGHT_TITLE,
-                theme.font(theme.bold, BODY_SIZE, Theme.MAGENTA));
+                theme.font(theme.bold, BODY_SIZE, Theme.CRIMSON));
         title.setSpacingAfter(mm(1));
         box.addElement(title);
         box.addElement(paragraph(report.insight(), theme.body()));
@@ -251,9 +257,9 @@ public final class OpenPdfGenerator implements PdfGenerator {
             cell.setPaddingBottom(mm(3.5));
             cell.setPaddingLeft(mm(4));
             cell.setPaddingRight(mm(4));
-            cell.setCellEvent(new RoundedBox(Theme.SHADE, Theme.MAGENTA, RoundedBox.Side.TOP, mm(1.2), mm(2.5)));
+            cell.setCellEvent(new RoundedBox(Theme.SHADE, Theme.CRIMSON, RoundedBox.Side.TOP, mm(1.2), mm(2.5)));
             cell.addElement(new Paragraph(8 * LINE_HEIGHT, kpi.label(), theme.font(theme.regular, 8, Theme.GREY_TEXT)));
-            cell.addElement(new Paragraph(13 * LINE_HEIGHT, kpi.value(), theme.font(theme.bold, 13, Theme.NAVY)));
+            cell.addElement(new Paragraph(13 * LINE_HEIGHT, kpi.value(), theme.font(theme.bold, 13, Theme.PINE)));
             cell.addElement(new Paragraph(8.5f * LINE_HEIGHT, kpi.change(),
                     theme.font(theme.bold, 8.5f, kpi.positive() ? Theme.GREEN : Theme.RED)));
             table.addCell(cell);
@@ -389,9 +395,21 @@ public final class OpenPdfGenerator implements PdfGenerator {
         document.add(bullets);
 
         document.add(paragraph(ReportText.NOTES.get(1), theme.body()));
-        Chunk link = new Chunk(ReportText.DASHBOARD_TEXT, theme.font(theme.regular, BODY_SIZE, Theme.MAGENTA));
+        Chunk link = new Chunk(ReportText.DASHBOARD_TEXT, theme.font(theme.regular, BODY_SIZE, Theme.CRIMSON));
         link.setAnchor(ReportText.DASHBOARD_URL);
         document.add(new Paragraph(BODY_SIZE * LINE_HEIGHT, link));
+
+        // A one-cell table keeps the tree whole on a page; the gap above it is the table's spacing
+        PdfPCell tree = new PdfPCell(theme.decoration(ReportAssets.Decoration.TREE), false);
+        tree.setBorder(Rectangle.NO_BORDER);
+        tree.setPadding(0);
+        PdfPTable treeTable = new PdfPTable(1);
+        treeTable.setTotalWidth(mm(ReportAssets.Decoration.TREE.widthMm()));
+        treeTable.setLockedWidth(true);
+        treeTable.setKeepTogether(true);
+        treeTable.setSpacingBefore(mm(ReportAssets.TREE_GAP_MM));
+        treeTable.addCell(tree);
+        document.add(treeTable);
     }
 
     // ------------------------------------------------------------------ building blocks
@@ -403,17 +421,26 @@ public final class OpenPdfGenerator implements PdfGenerator {
     private static void startSection(Document document, PdfWriter writer, Theme theme, PageFurniture furniture,
                                      Section section) throws DocumentException {
         document.newPage();
-        Chunk title = new Chunk(section.heading(), theme.font(theme.bold, Theme.H2_SIZE, Theme.NAVY));
+        Chunk title = new Chunk(section.heading(), theme.font(theme.bold, Theme.H2_SIZE, Theme.PINE));
         title.setLocalDestination(section.id());
         PdfPCell cell = new PdfPCell(new Phrase(Theme.H2_SIZE * LINE_HEIGHT, title));
         cell.setBorder(Rectangle.BOTTOM);
         cell.setBorderWidthBottom(0.8f);
-        cell.setBorderColorBottom(Theme.MAGENTA);
+        cell.setBorderColorBottom(Theme.CRIMSON);
         cell.setPadding(0);
         // The rule sits where CSS puts it: half-leading and 2 mm of padding below the descenders
         cell.setPaddingBottom(mm(2.25));
         cell.setUseAscender(true);
         cell.setUseDescender(true);
+        // The holly stands on the rule at the right end of the heading
+        cell.setCellEvent((c, position, canvases) -> {
+            try {
+                theme.draw(canvases[PdfPTable.TEXTCANVAS], ReportAssets.Decoration.HOLLY,
+                        position.getRight() - mm(ReportAssets.Decoration.HOLLY.widthMm()), position.getBottom() + 0.8f);
+            } catch (DocumentException e) {
+                throw new IllegalStateException(e);
+            }
+        });
         PdfPTable heading = fullWidth(1);
         heading.setSpacingAfter(mm(4));
         heading.addCell(cell);

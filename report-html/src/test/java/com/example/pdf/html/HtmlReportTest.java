@@ -32,7 +32,7 @@ class HtmlReportTest {
 
         // One body per region in the detail table, plus its grand total, the regions table and the matrix
         assertThat(document.getElementsByTagName("tbody").getLength()).isEqualTo(report.regions().size() + 3);
-        assertThat(document.getElementsByTagName("img").getLength()).isEqualTo(2);
+        assertThat(document.getElementsByTagName("img").getLength()).as("logo and chart; the garland is a background").isEqualTo(2);
     }
 
     @Test
@@ -49,7 +49,7 @@ class HtmlReportTest {
     void writesThePageHeaderTextsIntoTheStylesheet() {
         String html = HtmlReport.render(report, HtmlReport.Fonts.REGISTERED_BY_ENGINE);
 
-        assertThat(html).contains("content: \"" + ReportText.header() + "\";", "content: \"Q3 2026\";",
+        assertThat(html).contains("content: \"" + ReportText.header() + "\";", "content: \"Q4 2026\";",
                 "content: \"" + ReportText.CONFIDENTIAL + "\";");
     }
 

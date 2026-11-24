@@ -7,29 +7,30 @@
 -->
 <jasperReport name="Matrix" orientation="Landscape" pageWidth="842" pageHeight="595" columnWidth="740" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
 	<import>com.example.pdf.model.ReportText</import>
-	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
-	<style name="Header" mode="Opaque" backcolor="#0A1633" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#123B2A"/>
+	<style name="Header" mode="Opaque" backcolor="#123B2A" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
 		<box topPadding="4" bottomPadding="4" leftPadding="3" rightPadding="3"/>
 	</style>
 	<style name="Cell" fontSize="7.0" hTextAlign="Right">
 		<box topPadding="3" bottomPadding="3" leftPadding="3" rightPadding="3">
-			<bottomPen lineWidth="0.3" lineColor="#DDE1E8"/>
+			<bottomPen lineWidth="0.3" lineColor="#DCE3DD"/>
 		</box>
-		<conditionalStyle mode="Opaque" backcolor="#F4F5F8">
+		<conditionalStyle mode="Opaque" backcolor="#F3F6F1">
 			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
 		</conditionalStyle>
 	</style>
-	<style name="Quarter" style="Cell" mode="Opaque" backcolor="#FCEFF4">
-		<conditionalStyle mode="Opaque" backcolor="#F6DCE6">
+	<style name="Quarter" style="Cell" mode="Opaque" backcolor="#FBECEC">
+		<conditionalStyle mode="Opaque" backcolor="#F4D9D9">
 			<conditionExpression><![CDATA[$F{shade}]]></conditionExpression>
 		</conditionalStyle>
 	</style>
-	<style name="Total" mode="Opaque" backcolor="#C2185B" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
+	<style name="Total" mode="Opaque" backcolor="#C62828" forecolor="#FFFFFF" fontSize="7.0" bold="true" hTextAlign="Right">
 		<box topPadding="3" bottomPadding="3" leftPadding="3" rightPadding="3"/>
 	</style>
 	<parameter name="HEADER" class="java.lang.String"/>
 	<parameter name="QUARTER" class="java.lang.String"/>
 	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<parameter name="HOLLY" class="java.lang.Object"/>
 	<parameter name="MATRIX_HEADING" class="java.lang.String"/>
 	<parameter name="MATRIX_INTRO" class="java.lang.String"/>
 	<parameter name="MATRIX_COLUMNS" class="java.util.List"/>
@@ -50,13 +51,13 @@
 	<field name="total" class="java.lang.String"/>
 	<field name="shade" class="java.lang.Boolean"/>
 	<background height="595">
-		<element kind="textField" x="0" y="40" width="500" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="40" width="500" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{HEADER}]]></expression>
 		</element>
-		<element kind="textField" x="640" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+		<element kind="textField" x="640" y="40" width="100" height="11" forecolor="#5F6B63" fontSize="7.5" hTextAlign="Right">
 			<expression><![CDATA[$P{QUARTER}]]></expression>
 		</element>
-		<element kind="textField" x="0" y="549" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="549" width="400" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
 		</element>
 		<element kind="textField" x="540" y="549" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
@@ -68,8 +69,11 @@
 			<expression><![CDATA[$P{MATRIX_HEADING}]]></expression>
 			<anchorNameExpression><![CDATA[$P{MATRIX_HEADING}]]></anchorNameExpression>
 		</element>
-		<element kind="line" x="0" y="92" width="740" height="1" forecolor="#C2185B">
-			<pen lineWidth="0.8"/>
+		<element kind="line" x="0" y="92" width="740" height="1" forecolor="#C62828">
+			<pen lineWidth="0.8" lineColor="#C62828"/>
+		</element>
+		<element kind="image" x="700" y="72" width="40" height="20" scaleImage="RetainShape">
+			<expression><![CDATA[$P{HOLLY}]]></expression>
 		</element>
 		<element kind="textField" x="0" y="103" width="740" height="14" textAdjust="StretchHeight" hTextAlign="Justified">
 			<paragraph lineSpacing="Fixed" lineSpacingSize="13.8"/>

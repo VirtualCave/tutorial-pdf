@@ -41,7 +41,12 @@ final class ReportXml {
 
         metadata(xml, report);
         texts(xml);
-        empty(xml, "images", "logo", dataUri(ReportAssets.logoPng()), "chart", dataUri(report.chartPng()));
+        empty(xml, "images", "logo", dataUri(ReportAssets.logoPng()), "chart", dataUri(report.chartPng()),
+                "band", dataUri(ReportAssets.Decoration.BAND.png()),
+                "garland", dataUri(ReportAssets.Decoration.GARLAND.png()),
+                "scene", dataUri(ReportAssets.Decoration.SCENE.png()),
+                "holly", dataUri(ReportAssets.Decoration.HOLLY.png()),
+                "tree", dataUri(ReportAssets.Decoration.TREE.png()));
         xml.writeStartElement("sections");
         for (Section section : Section.values()) {
             element(xml, "section", section.heading(), "id", section.id());
@@ -91,6 +96,7 @@ final class ReportXml {
                 "company", ReportText.COMPANY,
                 "title", ReportText.TITLE,
                 "subtitle", ReportText.SUBTITLE,
+                "greeting", ReportText.GREETING,
                 "preparedBy", ReportText.PREPARED_BY,
                 "confidential", ReportText.CONFIDENTIAL,
                 "contents", ReportText.CONTENTS,

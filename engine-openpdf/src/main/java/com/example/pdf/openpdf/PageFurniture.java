@@ -65,7 +65,7 @@ final class PageFurniture extends PdfPageEventHelper {
         float descent = -theme.bold.getFontDescriptor(BaseFont.DESCENT, size);
         template.beginText();
         template.setFontAndSize(theme.bold, size);
-        template.setColorFill(Theme.MAGENTA);
+        template.setColorFill(Theme.CRIMSON);
         template.showTextAligned(Element.ALIGN_RIGHT, String.valueOf(page), NUMBER_BOX, descent, 0);
         template.endText();
     }
@@ -104,7 +104,7 @@ final class PageFurniture extends PdfPageEventHelper {
             PdfTemplate footer = footers.get(i);
             footer.beginText();
             footer.setFontAndSize(theme.regular, MARGIN_TEXT_SIZE);
-            footer.setColorFill(Theme.NAVY);
+            footer.setColorFill(Theme.PINE);
             footer.showTextAligned(Element.ALIGN_RIGHT, ReportText.pageOf(i + 2, pages), FOOTER_BOX, descent, 0);
             footer.endText();
         }

@@ -44,6 +44,9 @@ public final class HtmlReport {
         css.setVariable("header", ReportText.header());
         css.setVariable("quarter", report.quarter());
         css.setVariable("confidential", ReportText.CONFIDENTIAL);
+        for (ReportAssets.Decoration decoration : ReportAssets.Decoration.values()) {
+            css.setVariable(decoration.name().toLowerCase(Locale.ROOT) + "Png", dataUri("image/png", decoration.png()));
+        }
 
         Context context = new Context(Locale.ENGLISH);
         context.setVariable("report", report);
@@ -98,7 +101,8 @@ public final class HtmlReport {
 
     /** The constants of {@link ReportText}, reachable from the template as {@code t.title()}. */
     public record Texts(String company, String title, String subtitle, String author, String preparedBy,
-                                   String confidential, String contents, String language, String keywords,
+                                   String confidential, String greeting, String contents, String language,
+                                   String keywords,
                                    String header, String logoAlt, String chartCaption, String chartAlt,
                                    String regionsIntro, String detailIntro, String matrixIntro, String insightTitle,
                                    List<String> notes, List<String> noteBullets, String dashboardText,
@@ -107,7 +111,7 @@ public final class HtmlReport {
 
         static final Texts INSTANCE = new Texts(ReportText.COMPANY, ReportText.TITLE,
                 ReportText.SUBTITLE, ReportText.AUTHOR, ReportText.PREPARED_BY, ReportText.CONFIDENTIAL,
-                ReportText.CONTENTS, ReportText.LANGUAGE, ReportText.KEYWORDS, ReportText.header(),
+                ReportText.GREETING, ReportText.CONTENTS, ReportText.LANGUAGE, ReportText.KEYWORDS, ReportText.header(),
                 ReportText.LOGO_ALT, ReportText.CHART_CAPTION, ReportText.CHART_ALT, ReportText.REGIONS_INTRO,
                 ReportText.DETAIL_INTRO, ReportText.MATRIX_INTRO, ReportText.INSIGHT_TITLE, ReportText.NOTES,
                 ReportText.NOTE_BULLETS, ReportText.DASHBOARD_TEXT, ReportText.DASHBOARD_URL,

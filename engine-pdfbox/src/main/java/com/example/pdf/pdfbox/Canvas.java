@@ -29,14 +29,16 @@ final class Canvas implements AutoCloseable {
 
     final PDDocument document;
     final Fonts fonts;
+    final Decorations decorations;
     private final List<PDPage> pages = new ArrayList<>();
     private PDPage page;
     private PDPageContentStream content;
     private float y;
 
-    Canvas(PDDocument document, Fonts fonts) {
+    Canvas(PDDocument document, Fonts fonts, Decorations decorations) {
         this.document = document;
         this.fonts = fonts;
+        this.decorations = decorations;
     }
 
     PDPage newPage(boolean landscape) throws IOException {

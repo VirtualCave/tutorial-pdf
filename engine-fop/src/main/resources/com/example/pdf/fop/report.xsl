@@ -14,15 +14,16 @@
 
     <xsl:output method="xml" encoding="UTF-8"/>
 
-    <xsl:variable name="navy" select="'#0A1633'"/>
-    <xsl:variable name="magenta" select="'#C2185B'"/>
-    <xsl:variable name="grey-text" select="'#5B6478'"/>
-    <xsl:variable name="grey-line" select="'#8A93A6'"/>
-    <xsl:variable name="rule" select="'#DDE1E8'"/>
-    <xsl:variable name="shade" select="'#F4F5F8'"/>
-    <xsl:variable name="group" select="'#E3E6EE'"/>
-    <xsl:variable name="pink" select="'#FCEFF4'"/>
-    <xsl:variable name="pink-shade" select="'#F6DCE6'"/>
+    <xsl:variable name="pine" select="'#123B2A'"/>
+    <xsl:variable name="crimson" select="'#C62828'"/>
+    <xsl:variable name="grey-text" select="'#5F6B63'"/>
+    <xsl:variable name="grey-line" select="'#8F9A92'"/>
+    <xsl:variable name="rule" select="'#DCE3DD'"/>
+    <xsl:variable name="shade" select="'#F3F6F1'"/>
+    <xsl:variable name="group" select="'#E1EADF'"/>
+    <xsl:variable name="pink" select="'#FBECEC'"/>
+    <xsl:variable name="pink-shade" select="'#F4D9D9'"/>
+    <xsl:variable name="gold" select="'#D4A017'"/>
     <xsl:variable name="t" select="/report/texts"/>
 
     <!-- ============================================================== shared styles -->
@@ -34,7 +35,7 @@
         <xsl:attribute name="padding-after">2mm</xsl:attribute>
         <xsl:attribute name="border-after-style">solid</xsl:attribute>
         <xsl:attribute name="border-after-width">0.8pt</xsl:attribute>
-        <xsl:attribute name="border-after-color">#C2185B</xsl:attribute>
+        <xsl:attribute name="border-after-color">#C62828</xsl:attribute>
         <xsl:attribute name="space-after">4mm</xsl:attribute>
         <xsl:attribute name="keep-with-next.within-page">always</xsl:attribute>
     </xsl:attribute-set>
@@ -53,7 +54,7 @@
     </xsl:attribute-set>
 
     <xsl:attribute-set name="header-cell">
-        <xsl:attribute name="background-color">#0A1633</xsl:attribute>
+        <xsl:attribute name="background-color">#123B2A</xsl:attribute>
         <xsl:attribute name="color">#FFFFFF</xsl:attribute>
         <xsl:attribute name="font-weight">bold</xsl:attribute>
         <xsl:attribute name="padding-top">1.6mm</xsl:attribute>
@@ -65,11 +66,11 @@
         <xsl:attribute name="padding-bottom">1.1mm</xsl:attribute>
         <xsl:attribute name="border-after-style">solid</xsl:attribute>
         <xsl:attribute name="border-after-width">0.3pt</xsl:attribute>
-        <xsl:attribute name="border-after-color">#DDE1E8</xsl:attribute>
+        <xsl:attribute name="border-after-color">#DCE3DD</xsl:attribute>
     </xsl:attribute-set>
 
     <xsl:attribute-set name="grand-row">
-        <xsl:attribute name="background-color">#C2185B</xsl:attribute>
+        <xsl:attribute name="background-color">#C62828</xsl:attribute>
         <xsl:attribute name="color">#FFFFFF</xsl:attribute>
         <xsl:attribute name="font-weight">bold</xsl:attribute>
         <xsl:attribute name="keep-together.within-page">always</xsl:attribute>
@@ -77,14 +78,14 @@
 
     <xsl:attribute-set name="margin-text">
         <xsl:attribute name="font-size">7.5pt</xsl:attribute>
-        <xsl:attribute name="color">#5B6478</xsl:attribute>
+        <xsl:attribute name="color">#5F6B63</xsl:attribute>
         <xsl:attribute name="text-align-last">justify</xsl:attribute>
     </xsl:attribute-set>
 
     <!-- ============================================================== document -->
 
     <xsl:template match="/report">
-        <fo:root xml:lang="{@lang}" font-family="Noto Sans" font-size="9.5pt" line-height="1.45" color="{$navy}">
+        <fo:root xml:lang="{@lang}" font-family="Noto Sans" font-size="9.5pt" line-height="1.45" color="{$pine}">
             <fo:layout-master-set>
                 <fo:simple-page-master master-name="cover" page-width="210mm" page-height="297mm">
                     <fo:region-body/>
@@ -185,7 +186,7 @@
             <fo:block xsl:use-attribute-sets="margin-text" padding-before="4mm">
                 <xsl:value-of select="$t/@confidential"/>
                 <fo:leader leader-pattern="space"/>
-                <fo:inline color="{$navy}">
+                <fo:inline color="{$pine}">
                     <xsl:value-of select="$t/@pagePrefix"/>
                     <fo:page-number/>
                     <xsl:value-of select="$t/@pageSeparator"/>
@@ -197,9 +198,32 @@
 
     <xsl:template name="heading">
         <xsl:param name="id"/>
-        <fo:block xsl:use-attribute-sets="heading" id="{$id}">
-            <xsl:value-of select="/report/sections/section[@id = $id]"/>
-        </fo:block>
+        <xsl:call-template name="holly-heading">
+            <xsl:with-param name="id" select="$id"/>
+            <xsl:with-param name="text" select="/report/sections/section[@id = $id]"/>
+        </xsl:call-template>
+    </xsl:template>
+
+    <!--
+      A heading with the holly standing on its rule. The wrapper container is the reference area of the absolutely
+      positioned holly (an artifact): 14 x 7 mm, right edge on the text area, bottom edge on the rule. The heading is
+      17 pt x 1.45 line height + 2 mm padding + 0.8 pt rule = about 10.98 mm tall, so the holly starts at 3.98 mm.
+    -->
+    <xsl:template name="holly-heading">
+        <xsl:param name="id"/>
+        <xsl:param name="text"/>
+        <xsl:param name="space-after" select="'4mm'"/>
+        <fo:block-container keep-with-next.within-page="always" space-after="{$space-after}">
+            <fo:block-container absolute-position="absolute" top="3.98mm" right="0mm" width="14mm" height="7mm">
+                <fo:block font-size="0pt" line-height="1">
+                    <fo:external-graphic src="url('{/report/images/@holly}')" content-width="14mm" content-height="7mm"
+                                         role="artifact"/>
+                </fo:block>
+            </fo:block-container>
+            <fo:block xsl:use-attribute-sets="heading" id="{$id}" space-after="0mm">
+                <xsl:value-of select="$text"/>
+            </fo:block>
+        </fo:block-container>
     </xsl:template>
 
     <!-- ============================================================== cover and contents -->
@@ -207,7 +231,25 @@
     <xsl:template name="cover">
         <fo:page-sequence master-reference="cover">
             <fo:flow flow-name="xsl-region-body">
-                <fo:block-container height="105mm" padding-top="30mm" background-color="{$navy}">
+                <fo:block-container absolute-position="absolute" top="0mm" left="0mm" width="210mm" height="135mm">
+                    <fo:block font-size="0pt" line-height="1">
+                        <fo:external-graphic src="url('{images/@band}')" content-width="210mm" content-height="135mm"
+                                             role="artifact"/>
+                    </fo:block>
+                </fo:block-container>
+                <fo:block-container absolute-position="absolute" top="135mm" left="0mm" width="210mm" height="28mm">
+                    <fo:block font-size="0pt" line-height="1">
+                        <fo:external-graphic src="url('{images/@garland}')" content-width="210mm" content-height="28mm"
+                                             role="artifact"/>
+                    </fo:block>
+                </fo:block-container>
+                <fo:block-container absolute-position="absolute" top="247mm" left="0mm" width="210mm" height="50mm">
+                    <fo:block font-size="0pt" line-height="1">
+                        <fo:external-graphic src="url('{images/@scene}')" content-width="210mm" content-height="50mm"
+                                             role="artifact"/>
+                    </fo:block>
+                </fo:block-container>
+                <fo:block-container height="105mm" padding-top="30mm">
                     <fo:block margin-left="20mm">
                         <fo:external-graphic src="url('{images/@logo}')" content-width="30mm" content-height="30mm"
                                              fox:alt-text="{$t/@logoAlt}"/>
@@ -217,14 +259,14 @@
                         <xsl:value-of select="$t/@company"/>
                     </fo:block>
                 </fo:block-container>
-                <fo:block margin-left="20mm" margin-right="20mm" space-before="25mm">
+                <fo:block margin-left="20mm" margin-right="20mm" space-before="34mm">
                     <fo:block role="H1" font-size="34pt" font-weight="bold" line-height="1.15" space-after="4mm">
                         <xsl:value-of select="$t/@title"/>
                     </fo:block>
-                    <fo:block font-size="15pt" color="{$magenta}" space-after="10mm">
+                    <fo:block font-size="15pt" color="{$crimson}" space-after="10mm">
                         <xsl:value-of select="concat(@quarter, ' &#183; ', $t/@subtitle)"/>
                     </fo:block>
-                    <fo:block-container width="40mm" height="1.5mm" background-color="{$magenta}" space-after="8mm">
+                    <fo:block-container width="40mm" height="1.5mm" background-color="{$gold}" space-after="8mm">
                         <fo:block/>
                     </fo:block-container>
                     <fo:block font-size="10pt" color="{$grey-text}" space-after="1.5mm">
@@ -233,6 +275,9 @@
                     <fo:block font-size="10pt" color="{$grey-text}">
                         <xsl:value-of select="$t/@confidential"/>
                     </fo:block>
+                    <fo:block font-size="16pt" font-weight="bold" line-height="1.45" color="{$crimson}" space-before="8mm">
+                        <xsl:value-of select="$t/@greeting"/>
+                    </fo:block>
                 </fo:block>
             </fo:flow>
         </fo:page-sequence>
@@ -240,9 +285,11 @@
 
     <!-- Page numbers come from fo:page-number-citation: FOP resolves them after the layout, in one pass -->
     <xsl:template name="contents">
-        <fo:block xsl:use-attribute-sets="heading" space-after="6mm">
-            <xsl:value-of select="$t/@contents"/>
-        </fo:block>
+        <xsl:call-template name="holly-heading">
+            <xsl:with-param name="id" select="'contents'"/>
+            <xsl:with-param name="text" select="$t/@contents"/>
+            <xsl:with-param name="space-after" select="'6mm'"/>
+        </xsl:call-template>
         <xsl:for-each select="sections/section">
             <fo:block font-size="11pt" padding-before="2.5mm" padding-after="2.5mm" border-after-style="dotted"
                       border-after-width="0.5pt" border-after-color="{$grey-line}" text-align-last="justify">
@@ -250,7 +297,7 @@
                     <xsl:value-of select="."/>
                 </fo:basic-link>
                 <fo:leader leader-pattern="space"/>
-                <fo:inline font-weight="bold" color="{$magenta}">
+                <fo:inline font-weight="bold" color="{$crimson}">
                     <fo:page-number-citation ref-id="{@id}"/>
                 </fo:inline>
             </fo:block>
@@ -286,7 +333,7 @@
                             <fo:table-cell>
                                 <fo:block margin-left="0" margin-right="0" background-color="{$shade}"
                                           border-before-style="solid" border-before-width="1.2mm"
-                                          border-before-color="{$magenta}" fox:border-radius="2.5mm"
+                                          border-before-color="{$crimson}" fox:border-radius="2.5mm"
                                           padding="3.5mm 4mm">
                                     <fo:block font-size="8pt" color="{$grey-text}"><xsl:value-of select="@label"/></fo:block>
                                     <fo:block font-size="13pt" font-weight="bold"><xsl:value-of select="@value"/></fo:block>
@@ -307,9 +354,9 @@
             </fo:table>
 
             <fo:block margin-left="0" margin-right="0" background-color="{$pink}" border-start-style="solid"
-                      border-start-width="1.5mm" border-start-color="{$magenta}" fox:border-radius="2mm"
+                      border-start-width="1.5mm" border-start-color="{$crimson}" fox:border-radius="2mm"
                       padding="4mm 5mm 1mm 5mm">
-                <fo:block font-weight="bold" color="{$magenta}" space-after="1mm">
+                <fo:block font-weight="bold" color="{$crimson}" space-after="1mm">
                     <xsl:value-of select="$t/@insightTitle"/>
                 </fo:block>
                 <fo:block xsl:use-attribute-sets="paragraph"><xsl:value-of select="insight"/></fo:block>
@@ -534,11 +581,18 @@
         </fo:list-block>
         <fo:block xsl:use-attribute-sets="paragraph"><xsl:value-of select="p[2]"/></fo:block>
         <fo:block>
-            <fo:basic-link external-destination="url('{$t/@dashboardUrl}')" color="{$magenta}"
+            <fo:basic-link external-destination="url('{$t/@dashboardUrl}')" color="{$crimson}"
                            fox:alt-text="{$t/@dashboardText}">
                 <xsl:value-of select="$t/@dashboardText"/>
             </fo:basic-link>
         </fo:block>
+        <!-- Kept whole on one page, centred in the text area, 12 mm below the link -->
+        <fo:block-container keep-together.within-page="always" space-before="12mm" height="52mm">
+            <fo:block text-align="center" font-size="0pt" line-height="1">
+                <fo:external-graphic src="url('{/report/images/@tree}')" content-width="60mm" content-height="52mm"
+                                     role="artifact"/>
+            </fo:block>
+        </fo:block-container>
     </xsl:template>
 
     <!-- ============================================================== table helpers -->
@@ -589,7 +643,7 @@
         <xsl:param name="span" select="1"/>
         <xsl:param name="align" select="'start'"/>
         <fo:table-cell number-columns-spanned="{$span}" text-align="{$align}" padding="1.1mm 1.5mm 3mm 1.5mm"
-                       border-before-style="solid" border-before-width="0.8pt" border-before-color="{$navy}">
+                       border-before-style="solid" border-before-width="0.8pt" border-before-color="{$pine}">
             <fo:block><xsl:value-of select="$text"/></fo:block>
         </fo:table-cell>
     </xsl:template>

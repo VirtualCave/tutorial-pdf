@@ -2,25 +2,30 @@ package com.example.pdf.openpdf;
 
 import java.awt.Color;
 import java.io.IOException;
+import java.util.EnumMap;
+import java.util.Map;
 
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.Font;
+import org.openpdf.text.Image;
 import org.openpdf.text.pdf.BaseFont;
+import org.openpdf.text.pdf.PdfContentByte;
 
 import com.example.pdf.model.ReportAssets;
 
 /** The design of the shared stylesheet in OpenPDF terms: colours, sizes in points and the three fonts. */
 final class Theme {
 
-    static final Color NAVY = new Color(0x0A1633);
-    static final Color MAGENTA = new Color(0xC2185B);
-    static final Color GREY_TEXT = new Color(0x5B6478);
-    static final Color GREY_LINE = new Color(0x8A93A6);
-    static final Color RULE = new Color(0xDDE1E8);
-    static final Color SHADE = new Color(0xF4F5F8);
-    static final Color GROUP = new Color(0xE3E6EE);
-    static final Color PINK = new Color(0xFCEFF4);
-    static final Color PINK_SHADE = new Color(0xF6DCE6);
+    static final Color PINE = new Color(0x123B2A);
+    static final Color CRIMSON = new Color(0xC62828);
+    static final Color GOLD = new Color(0xD4A017);
+    static final Color GREY_TEXT = new Color(0x5F6B63);
+    static final Color GREY_LINE = new Color(0x8F9A92);
+    static final Color RULE = new Color(0xDCE3DD);
+    static final Color SHADE = new Color(0xF3F6F1);
+    static final Color GROUP = new Color(0xE1EADF);
+    static final Color PINK = new Color(0xFBECEC);
+    static final Color PINK_SHADE = new Color(0xF4D9D9);
     static final Color GREEN = new Color(0x1B7F4C);
     static final Color RED = new Color(0xB3261E);
     static final Color WHITE = Color.WHITE;
@@ -41,6 +46,8 @@ final class Theme {
     final BaseFont regular;
     final BaseFont bold;
     final BaseFont italic;
+    /** One image object per decoration: drawing it again (the holly, six times) reuses the same XObject. */
+    private final Map<ReportAssets.Decoration, Image> decorations = new EnumMap<>(ReportAssets.Decoration.class);
 
     /**
      * Noto Sans as Identity-H fonts: Unicode text, only the used glyphs embedded. The {@code cached} flag keeps
@@ -52,12 +59,30 @@ final class Theme {
         italic = load(ReportAssets.FontStyle.ITALIC);
     }
 
+    /** The opaque PNG of {@code decoration}, scaled to its size in the design. */
+    Image decoration(ReportAssets.Decoration decoration) {
+        return decorations.computeIfAbsent(decoration, d -> {
+            try {
+                Image image = Image.getInstance(d.png());
+                image.scaleAbsolute(mm(d.widthMm()), mm(d.heightMm()));
+                return image;
+            } catch (IOException | DocumentException e) {
+                throw new IllegalStateException("Cannot load decoration " + d.file(), e);
+            }
+        });
+    }
+
+    /** Draws {@code decoration} with its lower left corner at ({@code x}, {@code y}). */
+    void draw(PdfContentByte canvas, ReportAssets.Decoration decoration, float x, float y) throws DocumentException {
+        canvas.addImage(decoration(decoration), mm(decoration.widthMm()), 0, 0, mm(decoration.heightMm()), x, y);
+    }
+
     Font font(BaseFont base, float size, Color color) {
         return new Font(base, size, Font.NORMAL, color);
     }
 
     Font body() {
-        return font(regular, BODY_SIZE, NAVY);
+        return font(regular, BODY_SIZE, PINE);
     }
 
     static float mm(double millimetres) {

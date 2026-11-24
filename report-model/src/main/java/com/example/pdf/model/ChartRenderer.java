@@ -40,10 +40,10 @@ public final class ChartRenderer {
     public static final int HEIGHT = 230;
     private static final int SCALE = 4;
 
-    private static final Color NAVY = new Color(0x0A1633);
-    private static final Color MAGENTA = new Color(0xC2185B);
-    private static final Color GREY = new Color(0x8A93A6);
-    private static final Color GRID = new Color(0xDDE1E8);
+    private static final Color PINE = new Color(0x123B2A);
+    private static final Color CRIMSON = new Color(0xC62828);
+    private static final Color GOLD = new Color(0xD4A017);
+    private static final Color GRID = new Color(0xDCE3DD);
     private static final Map<ReportAssets.FontStyle, Font> FONTS = new EnumMap<>(ReportAssets.FontStyle.class);
 
     private ChartRenderer() {
@@ -93,12 +93,12 @@ public final class ChartRenderer {
         plot.setRangeGridlinePaint(GRID);
         plot.setRangeGridlineStroke(new BasicStroke(0.5f));
         plot.getDomainAxis().setTickLabelFont(font);
-        plot.getDomainAxis().setTickLabelPaint(NAVY);
-        plot.getDomainAxis().setAxisLinePaint(NAVY);
+        plot.getDomainAxis().setTickLabelPaint(PINE);
+        plot.getDomainAxis().setAxisLinePaint(PINE);
 
         NumberAxis range = (NumberAxis) plot.getRangeAxis();
         range.setTickLabelFont(font);
-        range.setTickLabelPaint(NAVY);
+        range.setTickLabelPaint(PINE);
         range.setAxisLineVisible(false);
         range.setNumberFormatOverride(new DecimalFormat("€#,##0", DecimalFormatSymbols.getInstance(Locale.ROOT)));
 
@@ -106,9 +106,10 @@ public final class ChartRenderer {
         renderer.setBarPainter(new StandardBarPainter());
         renderer.setShadowVisible(false);
         renderer.setItemMargin(0.05);
-        renderer.setSeriesPaint(0, NAVY);
-        renderer.setSeriesPaint(1, MAGENTA);
-        renderer.setSeriesPaint(2, GREY);
+        // October, November and December: pine, gold and Christmas red
+        renderer.setSeriesPaint(0, PINE);
+        renderer.setSeriesPaint(1, GOLD);
+        renderer.setSeriesPaint(2, CRIMSON);
     }
 
     /**

@@ -1,6 +1,6 @@
 # ¿Tu sistema genera ficheros PDF? Te mostramos las últimas opciones que existen
 
-Casi todas las aplicaciones de empresa acaban generando PDF: facturas, informes, certificados, contratos. En Java hay al menos nueve formas serias de hacerlo, y elegir mal sale caro: una licencia AGPL que obliga a publicar tu código, un motor que no sabe repetir la cabecera de una tabla, un servidor que tarda un segundo por documento o un PDF que no pasa la validación de accesibilidad. Este tutorial genera **el mismo informe complejo con nueve tecnologías**, comprueba con pruebas automáticas que todas cumplen el mismo diseño y las mide con microbenchmarks JMH. Presta especial atención a los motores que convierten **HTML y CSS en PDF**, que permiten maquetar con las herramientas web de siempre en lugar de aprender una API de dibujo específica para PDF.
+Casi todas las aplicaciones de empresa acaban generando PDF: facturas, informes, certificados, contratos. En Java hay al menos nueve formas serias de hacerlo, y elegir mal sale caro: una licencia AGPL que obliga a publicar tu código, un motor que no sabe repetir la cabecera de una tabla, un servidor que tarda un segundo por documento o un PDF que no pasa la validación de accesibilidad. Este tutorial genera **el mismo informe complejo con nueve tecnologías**, el de ventas de una campaña de Navidad, comprueba con pruebas automáticas que todas cumplen el mismo diseño y las mide con microbenchmarks JMH. Presta especial atención a los motores que convierten **HTML y CSS en PDF**, que permiten maquetar con las herramientas web de siempre en lugar de aprender una API de dibujo específica para PDF.
 
 ![Cinco familias de motores llegan al mismo PDF desde los mismos datos](docs/img/overview.svg)
 
@@ -105,7 +105,7 @@ Además de iText con licencia comercial, existen productos de pago que no se mid
 
 | Herramienta | Versión | Para qué |
 |---|---|---|
-| Java | 25 | Compilar y ejecutar todo el proyecto |
+| Java | 25 o posterior | Compilar y ejecutar todo el proyecto (las medidas de este tutorial se tomaron con Java 27) |
 | Maven | 3.9 o posterior | Construir los módulos y lanzar las pruebas |
 | JBang | 0.142 o posterior | Los scripts `samples` y `benchmark` |
 | Conexión a Internet | La primera vez, y para `popularity` | Dependencias de Maven Central, el repositorio de Jaspersoft, los navegadores de Playwright y la API de Stack Exchange |
@@ -121,12 +121,14 @@ report-model/                # what every engine renders
     PdfGenerator.java        # the interface every engine implements
     SampleData.java          # deterministic report data (fixed seed)
     ReportText.java          # every fixed text of the report
+    ReportAssets.java        # fonts, logo and the Christmas decorations with their printed size
     Formats.java             # money, dates and numbers, independent of the machine locale
     ChartRenderer.java       # the bar chart, rendered once with JFreeChart
   src/main/resources/.../model/
     customers.csv            # customer names in Latin, Greek and Cyrillic scripts
     fonts/                   # Noto Sans and its licence, OFL.txt (SIL Open Font License)
-    images/logo.png          # transparent logo
+    images/                  # logo.png (transparent) and the opaque Christmas drawings:
+                             # band.png, garland.png, scene.png, holly.png, tree.png
 report-html/                 # shared by the three HTML engines
   src/main/java/.../html/HtmlReport.java
   src/main/resources/.../html/
@@ -173,21 +175,29 @@ docs/
 
 ## 6. El informe de prueba y cómo se verifica
 
-Todas las tecnologías generan el mismo **informe trimestral de ventas** de una empresa ficticia, con datos pseudoaleatorios de semilla fija: el mismo número de líneas produce siempre el mismo informe. Es un documento pensado para encontrar los límites de cada motor:
+Todas las tecnologías generan el mismo **informe de ventas de la campaña de Navidad** de una empresa ficticia de adornos navideños, con datos pseudoaleatorios de semilla fija: el mismo número de líneas produce siempre el mismo informe. Es un documento pensado para encontrar los límites de cada motor:
 
-- **Portada** con una banda de color a sangre, sin márgenes, y un logo PNG con transparencia.
+- **Portada** a sangre, sin márgenes:
+  - una banda con un cielo nevado de fondo y, encima, un logo PNG con transparencia y el nombre de la empresa;
+  - una guirnalda de bolas y acebo colgando de la banda;
+  - un paisaje de invierno apoyado en el borde inferior de la página;
+  - una felicitación navideña.
 - **Índice** con el número de página de cada sección, cada entrada enlazada a su sección.
 - **Cabecera y pie** en todas las páginas menos en la portada, con «Page X of Y».
+- **Títulos de sección** con una ramita de acebo sobre la línea que los subraya.
 - **Resumen** con párrafos justificados, cuatro tarjetas de indicadores con esquinas redondeadas y un recuadro destacado.
 - **Gráfico de barras** (el mismo PNG para todos) y una tabla por región.
 - **Detalle de facturas** de varias páginas: cabecera de columnas repetida en cada página, filas alternas sombreadas, una fila de grupo por región con su subtotal y un total general. Ninguna fila se parte entre dos páginas.
 - **Una página apaisada** con la matriz de ventas de diez productos en doce meses.
-- **Texto en varios alfabetos**: clientes como «Ferretería Núñez», «Łódź Trading», «Δέλτα Logistics» o «Москва Импорт», y una línea con comillas tipográficas, rayas, «½», «mm²» y «°C».
+- **Texto en varios alfabetos**: clientes como «Juguetería Núñez», «Łódź Gwiazdka Ltd.», «Δέλτα Χριστούγεννα» o «Москва Ёлка Импорт», productos como «Star tree topper Ø 25 cm» y una línea con comillas tipográficas, rayas, «½», «mm²» y «°C».
+- **Un árbol de Navidad decorado** al final de las notas.
 - **Fuente Noto Sans embebida**, marcadores, metadatos e idioma del documento.
+
+Los dibujos navideños (la banda, la guirnalda, el paisaje, el acebo y el árbol) son decoración, y eso también se comprueba. Todos son PNG opacos, sin canal alfa, así que valen en cualquier nivel de PDF/A; `ReportAssetsTest` lo verifica. Los tres motores que validan PDF/UA (OpenHTMLtoPDF, iText y FOP) los marcan como artefactos para que el lector de pantalla los ignore, y veraPDF confirma que no rompen la validación. `ReportAssets.Decoration` declara cada dibujo con su fichero y su tamaño impreso en milímetros, para que los nueve motores lo coloquen igual.
 
 El contenido del informe está en inglés: el código y los textos que genera están en inglés en todo el repositorio, y el informe también prueba fechas e importes con formato fijo, independiente del idioma del equipo.
 
-![Las diez páginas del informe generado con OpenHTMLtoPDF](docs/img/pages/openhtmltopdf.png)
+![Las nueve páginas del informe navideño generado con OpenHTMLtoPDF](docs/img/pages/openhtmltopdf.png)
 
 ### 6.1 El contrato de diseño
 
@@ -197,7 +207,7 @@ Cada motor implementa la misma interfaz, `PdfGenerator`, y su módulo de pruebas
 
 - **El contrato de diseño** (`DesignContract`) relee el PDF con PDFBox y comprueba lo que un humano revisaría:
   - páginas A4 y la matriz en apaisado;
-  - la portada sin pie;
+  - la portada con su felicitación y sin pie;
   - «Page N of M» correcto en cada página;
   - el número de página de cada entrada del índice igual a la página real de la sección;
   - las cien facturas presentes una sola vez y en orden;
@@ -250,7 +260,7 @@ Justificar tiene su trampa. El operador de PDF para separar palabras solo actúa
         long without = allocatedPerDocument(new PdfBoxGenerator(false), report);
 ```
 
-En la máquina del tutorial reserva **243 MB por documento con GSUB y 31 MB sin él**. El generador procesa las tres fuentes una sola vez, en el constructor, y desactiva GSUB. Es seguro para alfabetos latinos, griegos y cirílicos, pero no para el árabe o las escrituras índicas, que necesitan esas sustituciones para dibujarse bien:
+En la máquina del tutorial reserva **216 MB por documento con GSUB y 30 MB sin él**. El generador procesa las tres fuentes una sola vez, en el constructor, y desactiva GSUB. Es seguro para alfabetos latinos, griegos y cirílicos, pero no para el árabe o las escrituras índicas, que necesitan esas sustituciones para dibujarse bien:
 
 ```java
                 TrueTypeFont font = new TTFParser().parse(new RandomAccessReadBuffer(ReportAssets.font(style)));
@@ -271,10 +281,10 @@ Las cabeceras, los pies y el total de páginas se dibujan en un *page event*. «
 
 La versión 3 cambió los paquetes de `com.lowagie` a `org.openpdf`, así que el código de ejemplo antiguo no compila tal cual. Conseguir PDF/A-2U válido tiene tres trampas:
 
-- **«/SMask key is not allowed».** El comprobador de OpenPDF prohíbe la transparencia en todos los niveles de PDF/A, aunque PDF/A-2 la permite. El logo se aplana sobre el azul de la banda al cargarlo:
+- **«/SMask key is not allowed».** El comprobador de OpenPDF prohíbe la transparencia en todos los niveles de PDF/A, aunque PDF/A-2 la permite. Por eso los dibujos navideños son PNG opacos, y el logo, que es transparente, se aplana sobre el verde de la banda al cargarlo:
 
 ```java
-        Image logo = Image.getInstance(ImageIO.read(new ByteArrayInputStream(ReportAssets.logoPng())), Theme.NAVY);
+        Image logo = Image.getInstance(ImageIO.read(new ByteArrayInputStream(ReportAssets.logoPng())), Theme.PINE);
 ```
 
 - **CIDSet incompleto.** veraPDF rechaza el CIDSet que OpenPDF escribe para las fuentes reducidas a subconjunto. Solo lo exige PDF/A-1, así que se desactiva con `setIncludeCidSet(false)`.
@@ -298,7 +308,8 @@ El generador solo tiene que marcar las decoraciones como artefactos y dar texto 
 - **El índice al final del documento y la matriz en una página vertical.** Con `immediateFlush=false`, el contenido pendiente se dibuja después por número de página. Además, la página de un salto se crea de forma perezosa. La solución es leer el número de página después del primer contenido de cada sección y llamar a `document.flush()` antes de mover la página del índice a su sitio con `movePage`.
 - **Una celda con un `Paragraph("")` no se etiqueta,** y PDF/UA da la fila por incompleta. La celda vacía se deja sin contenido.
 - **El interlineado:** `setMultipliedLeading` multiplica la altura de línea de la fuente, no su tamaño. Para igualar el CSS hace falta `setFixedLeading(tamaño * 1,45)`.
-- **El peso del etiquetado:** unos 3.000 elementos de estructura llevan el fichero a 712 KB. Con `setFullCompressionMode(true)` queda en 239 KB, y PDF/A-2 lo permite.
+- **El peso del etiquetado:** unos 3.000 elementos de estructura llevan el fichero a 987 KB. Con `setFullCompressionMode(true)` queda en 514 KB, y PDF/A-2 lo permite. Lo que queda son sobre todo las imágenes, que ya van comprimidas.
+- **Una imagen dibujada en el lienzo sin marcar rompe PDF/UA.** Los dibujos navideños se pintan con `PdfCanvas` dentro de `openTag(new CanvasArtifact())`, y el árbol de las notas, que es un `Image` del *layout*, lleva el rol `StandardRoles.ARTIFACT`. Sin eso iText los etiqueta como figuras sin texto alternativo. Cada dibujo es un único `PdfImageXObject` por documento: el acebo se incrusta una vez aunque aparezca en seis páginas.
 
 Recuerda la licencia: AGPL o comercial.
 
@@ -318,10 +329,24 @@ La hoja de estilos se limita a CSS 2.1 más lo que los tres motores comparten de
 - **La cabecera de tabla no se repite sin una extensión.** Flying Saucer y OpenHTMLtoPDF necesitan su propiedad `-fs-table-paginate: paginate`, que los navegadores ignoran.
 - **El ancho de una celda en CSS no incluye su relleno.** Con porcentajes que suman el 100 % más el relleno, los motores comprimen las columnas. Cada porcentaje es el de PDFBox menos los 3 mm de relleno.
 - **XHTML no admite un `<` suelto, tampoco en un comentario CSS.** La prueba `HtmlReportTest` analiza el documento como XML, que es como lo leen Flying Saucer y OpenHTMLtoPDF.
+- **Un dibujo decorativo no puede ser un `<img>`.** OpenHTMLtoPDF etiqueta toda imagen como figura (`Figure`), y PDF/UA exige texto alternativo a cada figura: con `alt=""`, la guirnalda rompía la regla 7.3-1. Los cinco dibujos navideños son fondos CSS, que OpenHTMLtoPDF marca como artefactos. `background-size` es CSS 3, pero los tres motores lo implementan:
+
+```css
+.cover-garland {
+    width: 210mm;
+    height: 28mm;
+    background-image: url("[(${garlandPng})]");
+    background-repeat: no-repeat;
+    background-size: 210mm 28mm;
+}
+```
+
+- **El paisaje del pie de la portada va posicionado, fuera del flujo.** Apilado debajo del texto, OpenHTMLtoPDF medía unos milímetros más de lo calculado y el paisaje saltaba a una segunda página. Con `position: absolute; bottom: 0` dentro de una portada de 296 mm (un milímetro menos que A4) se apoya en el borde inferior, ocupe lo que ocupe el texto de encima.
+- **`band` no sirve como nombre de variable en Thymeleaf.** Las expresiones son OGNL, y `band` es su operador «y» a nivel de bits: `${band}` falla al procesar la plantilla. Las variables de los dibujos llevan el sufijo `Png`.
 
 #### 7.4.1 OpenHTMLtoPDF
 
-OpenHTMLtoPDF es un fork de Flying Saucer que dibuja con PDFBox. El fork comunitario `io.github.openhtmltopdf` sigue publicando versiones; el original, `com.openhtmltopdf`, no publica desde 2021. Su generador ocupa 65 líneas de Java: registrar las fuentes y activar los estándares.
+OpenHTMLtoPDF es un fork de Flying Saucer que dibuja con PDFBox. El fork comunitario `io.github.openhtmltopdf` sigue publicando versiones; el original, `com.openhtmltopdf`, no publica desde 2021. Su generador ocupa 77 líneas de Java: registrar las fuentes, activar los estándares y elegir la variante de la sección 11.
 
 ```java
             builder.usePdfUaAccessibility(true);
@@ -331,7 +356,7 @@ OpenHTMLtoPDF es un fork de Flying Saucer que dibuja con PDFBox. El fork comunit
 
 Convierte la estructura del HTML (títulos, tablas, listas, enlaces) en el árbol de etiquetas, así que el mismo documento pasa **PDF/A-2A y PDF/UA-1**. Para que PDF/UA acepte los enlaces del índice, el número de página va fuera del enlace, en un `span` propio: un enlace se etiqueta como un elemento alrededor de su propio texto.
 
-Como dibuja con PDFBox, hereda su coste de GSUB. Registrar las fuentes como flujo (`useFont(() -> stream, ...)`) las procesa de nuevo en cada documento con GSUB activo: en la máquina del tutorial asigna unos 385 MB por documento. Pasarle fuentes ya procesadas con GSUB desactivado (`PDFontSupplier` sobre un `PDDocument` propio) lo deja en unos 70 MB.
+Como dibuja con PDFBox, hereda su coste de GSUB. Registrar las fuentes como flujo (`useFont(() -> stream, ...)`) las procesa de nuevo en cada documento con GSUB activo: en la máquina del tutorial asigna unos 340 MB por documento. Pasarle fuentes ya procesadas con GSUB desactivado (`PDFontSupplier` sobre un `PDDocument` propio) lo deja en unos 80 MB.
 
 #### 7.4.2 Flying Saucer
 
@@ -387,6 +412,7 @@ Sus trampas:
 - **El formato JRXML cambió en la versión 7,** y su lector no siempre acepta lo que escribe su propio escritor: un parámetro de tipo `byte[]` (`class="[B"`) da `ClassNotFoundException`. Se declara como `java.lang.Object`.
 - **Los marcadores no se recogen por defecto,** y el índice falla con un `NullPointerException`. Hay que activar `net.sf.jasperreports.print.create.bookmarks`.
 - **No hay PDF etiquetado.** Durante la serie 7.0, el etiquetado completo de PDF salió de la edición libre y pasó a las extensiones de pago de Jaspersoft. Con la 7.1.1, `setTagged(true)` responde «Tagged PDF export is not supported». Sin etiquetas no hay PDF/UA ni PDF/A de nivel A; el generador declara **PDF/A-2U**, que valida.
+- **Una línea no toma el color del elemento.** El color de una línea es el de su *pen*. Si el *pen* no lo declara, JasperReports usa el del estilo por defecto, no el `forecolor` del elemento, y la línea roja de los títulos salía verde. Hay que escribirlo en el *pen*: `<pen lineWidth="0.8" lineColor="#C62828"/>`.
 
 ### 7.6 DynamicReports: informes en Java sobre JasperReports
 
@@ -406,6 +432,7 @@ DynamicReports **no publica versiones desde noviembre de 2023** y depende de Jas
   - los marcos no tienen esquinas redondeadas;
   - en apaisado, `setPageFormat` intercambia ancho y alto por su cuenta.
 - **PDF/A-1A se declara pero no valida.** El XMP que escribe JasperReports 6 no pasa veraPDF y los enlaces no llevan la marca de impresión. Además, el logo transparente rompe PDF/A-1. El generador no declara PDF/A; etiqueta el documento, pero no pasa PDF/UA.
+- **La banda de título tapa el fondo.** El cielo nevado y el paisaje de la portada van en la banda de fondo (`report.background(...)`), que se pinta antes que las demás. Si la banda de título tiene su propio color de fondo, lo cubre; se quita y el logo y el nombre quedan encima del dibujo.
 
 ### 7.7 Apache FOP: XSL-FO
 
@@ -430,6 +457,7 @@ El `FopFactory` y la hoja XSLT compilada son caros y seguros para varios hilos, 
 - **`fox:border-radius`, la extensión de FOP para esquinas redondeadas, no funciona en celdas de tabla.** La tarjeta es un bloque dentro de la celda.
 - **Las fuentes viven dentro de un jar.** Un `ResourceResolver` propio sirve el esquema `classpath:` que usa `fop.xconf`.
 - **Las filas sombreadas muestran líneas blancas muy finas entre celdas** al ampliar, porque FOP rellena cada celda por separado.
+- **Una imagen sola en un bloque desborda su contenedor.** El bloque reserva bajo la imagen el descendente de la fuente, y un contenedor de la altura justa avisa «Content overflows the viewport». Con `font-size="0pt"` en el bloque la línea mide lo que la imagen. Los dibujos van en `fo:block-container` con posición absoluta (la banda, la guirnalda y el paisaje de la portada, el acebo de cada título) y con `role="artifact"`. FOP sigue avisando de que les falta texto alternativo, pero veraPDF los acepta como artefactos.
 
 ## 8. Primera ejecución
 
@@ -445,7 +473,7 @@ Al terminar imprime una tabla con páginas, tamaño, estándares y líneas de c�
 - **`img/pages/`:** una imagen con todas las páginas de cada motor;
 - **`img/compare-*.png`:** la misma página (portada, resumen, detalle y matriz) de cada motor, lado a lado.
 
-Abre los dos PDF y compáralos: el diseño es el mismo, pero uno son 65 líneas de Java más una plantilla y el otro 855 líneas de dibujo.
+Abre los dos PDF y compáralos: el diseño es el mismo, pero uno son 77 líneas de Java más una plantilla y el otro 900 líneas de dibujo.
 
 ## 9. Ejecución completa
 
@@ -482,40 +510,40 @@ Los nueve motores pasan el contrato de diseño completo, con 100 y con 1.000 lí
 
 ![La página del resumen ejecutivo generada por los nueve motores](docs/img/compare-summary.png)
 
-Las diferencias que quedan son de detalle: el interlineado de cada motor, la columna de producto que algunos parten en dos líneas y por eso añaden una página, las esquinas cuadradas de DynamicReports o las líneas finas entre celdas de FOP. La misma comparación para la [portada](docs/img/compare-cover.png), el [detalle de facturas](docs/img/compare-detail.png) y la [matriz apaisada](docs/img/compare-matrix.png). La tabla siguiente enlaza el PDF de cada motor y una imagen con todas sus páginas.
+Los nueve producen nueve páginas, y las diferencias que quedan son de detalle: el interlineado de cada motor, las esquinas cuadradas de DynamicReports o las líneas finas entre celdas de FOP. La misma comparación para la [portada](docs/img/compare-cover.png), el [detalle de facturas](docs/img/compare-detail.png) y la [matriz apaisada](docs/img/compare-matrix.png). La tabla siguiente enlaza el PDF de cada motor y una imagen con todas sus páginas.
 
 ### 10.1 Diseño, estándares y esfuerzo
 
 | Motor | Páginas | KB | PDF/A | PDF/UA-1 | Etiquetado | Líneas de Java | Líneas de plantilla |
 |---|---:|---:|---|---|---|---:|---:|
-| [PDFBox](docs/samples/pdfbox.pdf) ([páginas](docs/img/pages/pdfbox.png)) | 9 | 128 | PDF/A-2U válido | No (fallan 9 reglas) | No | 855 | 0 |
-| [OpenPDF](docs/samples/openpdf.pdf) ([páginas](docs/img/pages/openpdf.png)) | 9 | 146 | PDF/A-2U válido | No (fallan 9 reglas) | No | 652 | 0 |
-| [iText](docs/samples/itext.pdf) ([páginas](docs/img/pages/itext.png)) | 9 | 233 | PDF/A-2A válido | **Válido** | Sí | 506 | 0 |
-| [OpenHTMLtoPDF](docs/samples/openhtmltopdf.pdf) ([páginas](docs/img/pages/openhtmltopdf.png)) | 10 | 254 | PDF/A-2A válido | **Válido** | Sí | 65 | 456 |
-| [Flying Saucer](docs/samples/flying-saucer.pdf) ([páginas](docs/img/pages/flying-saucer.png)) | 10 | 194 | No | No (fallan 10 reglas) | Sí | 37 | 456 |
-| [Chromium](docs/samples/chromium.pdf) ([páginas](docs/img/pages/chromium.png)) | 10 | 189 | No | No (fallan 6 reglas) | Sí | 92 | 456 |
-| [JasperReports](docs/samples/jasperreports.pdf) ([páginas](docs/img/pages/jasperreports.png)) | 9 | 150 | PDF/A-2U válido | No (fallan 8 reglas) | No | 205 | 878 |
-| [DynamicReports](docs/samples/dynamicreports.pdf) ([páginas](docs/img/pages/dynamicreports.png)) | 9 | 289 | No | No (fallan 7 reglas) | Sí | 475 | 13 |
-| [Apache FOP](docs/samples/fop.pdf) ([páginas](docs/img/pages/fop.png)) | 9 | 201 | PDF/A-2A válido | **Válido** | Sí | 244 | 558 |
+| [PDFBox](docs/samples/pdfbox.pdf) ([páginas](docs/img/pages/pdfbox.png)) | 9 | 407 | PDF/A-2U válido | No (fallan 9 reglas) | No | 900 | 0 |
+| [OpenPDF](docs/samples/openpdf.pdf) ([páginas](docs/img/pages/openpdf.png)) | 9 | 414 | PDF/A-2U válido | No (fallan 9 reglas) | No | 716 | 0 |
+| [iText](docs/samples/itext.pdf) ([páginas](docs/img/pages/itext.png)) | 9 | 514 | PDF/A-2A válido | **Válido** | Sí | 560 | 0 |
+| [OpenHTMLtoPDF](docs/samples/openhtmltopdf.pdf) ([páginas](docs/img/pages/openhtmltopdf.png)) | 9 | 531 | PDF/A-2A válido | **Válido** | Sí | 77 | 501 |
+| [Flying Saucer](docs/samples/flying-saucer.pdf) ([páginas](docs/img/pages/flying-saucer.png)) | 9 | 460 | No | No (fallan 10 reglas) | Sí | 49 | 501 |
+| [Chromium](docs/samples/chromium.pdf) ([páginas](docs/img/pages/chromium.png)) | 9 | 457 | No | No (fallan 6 reglas) | Sí | 104 | 501 |
+| [JasperReports](docs/samples/jasperreports.pdf) ([páginas](docs/img/pages/jasperreports.png)) | 9 | 429 | PDF/A-2U válido | No (fallan 8 reglas) | No | 225 | 922 |
+| [DynamicReports](docs/samples/dynamicreports.pdf) ([páginas](docs/img/pages/dynamicreports.png)) | 9 | 570 | No | No (fallan 7 reglas) | Sí | 498 | 13 |
+| [Apache FOP](docs/samples/fop.pdf) ([páginas](docs/img/pages/fop.png)) | 9 | 481 | PDF/A-2A válido | **Válido** | Sí | 262 | 609 |
 
 ![Líneas de Java y de plantilla que necesita cada motor para el mismo informe](docs/img/charts/effort.svg)
 
-Las líneas no cuentan las vacías ni los comentarios. Las 456 líneas de plantilla de los tres motores HTML son la misma plantilla y la misma hoja de estilos, compartidas. Cómo leer la tabla:
+Las líneas no cuentan las vacías ni los comentarios. Las 501 líneas de plantilla de los tres motores HTML son la misma plantilla y la misma hoja de estilos, compartidas. El tamaño es casi todo imagen: los cinco dibujos navideños suman unos 200 KB en cada PDF, y el resto son las fuentes y el gráfico. Cómo leer la tabla:
 
 - **Solo tres motores generan un PDF accesible y archivable a la vez** (PDF/UA-1 y PDF/A-2A): OpenHTMLtoPDF, iText y FOP. Los tres tienen algo en común: el documento lleva estructura (HTML, el modelo de *layout* de iText, XSL-FO) y el motor la convierte en etiquetas sin trabajo adicional.
 - **Etiquetar no basta.** Flying Saucer, Chromium y DynamicReports etiquetan el documento, pero sus etiquetas no pasan PDF/UA-1. Un PDF «etiquetado» no es un PDF accesible hasta que lo confirma un validador.
-- **El esfuerzo se mueve, no desaparece.** Los motores HTML necesitan muy poco Java, pero comparten 456 líneas de plantilla y CSS. JasperReports lleva el diseño a 878 líneas de JRXML. PDFBox y OpenPDF lo llevan todo a 855 y 652 líneas de Java. La diferencia está en quién puede mantenerlo: una plantilla HTML la puede tocar cualquiera que sepa maquetar web; un `TableWriter` solo quien lo escribió.
+- **El esfuerzo se mueve, no desaparece.** Los motores HTML necesitan muy poco Java, pero comparten 501 líneas de plantilla y CSS. JasperReports lleva el diseño a 922 líneas de JRXML. PDFBox y OpenPDF lo llevan todo a 900 y 716 líneas de Java. Los dibujos navideños lo muestran a pequeña escala: en la plantilla HTML son cinco reglas CSS; en PDFBox, iText y OpenPDF, coordenadas calculadas a mano; en JasperReports, un elemento de imagen en cada uno de los siete JRXML. La diferencia está en quién puede mantenerlo: una plantilla HTML la puede tocar cualquiera que sepa maquetar web; un `TableWriter` solo quien lo escribió.
 
 ### 10.2 Rendimiento
 
-Medido con JMH en un equipo con Windows 11, un Intel Core de 11.ª generación con 8 hilos y Java 25.0.1. Cada valor es la **mediana de tres ejecuciones**, cada una en una JVM nueva:
+Medido con JMH en un equipo con Windows 11, un Intel Core de 11.ª generación con 8 hilos y Java 27 (Temurin 27+35). El proyecto compila para Java 25, y Java 27 es el JDK que tenía instalado el equipo al medir. Cada valor es la **mediana de tres ejecuciones**, cada una en una JVM nueva:
 
 - **`warm`:** 3 iteraciones de calentamiento y 5 de medida, de 2 s cada una;
 - **arranque en frío:** tres JVM por ejecución, con el informe de 100 líneas.
 
 La memoria es la asignada por documento en el heap de Java (`gc.alloc.rate.norm`), es decir, la presión sobre el recolector, no el pico de memoria. En Chromium solo cuenta la parte Java: el navegador es otro proceso. Cada ejecución está en `docs/results/benchmarks.md`; los ficheros JSON de JMH quedan en `target/benchmarks` al ejecutar `jbang benchmark`.
 
-Con el informe de referencia, de 100 líneas, las tres medidas ordenan los motores de forma distinta. PDFBox gana en todo; OpenPDF arranca el más rápido; Chromium y JasperReports tardan unos 5 s en dar el primer documento:
+Con el informe de referencia, de 100 líneas, las tres medidas ordenan los motores de forma distinta. PDFBox es el más rápido y el que menos memoria asigna; OpenPDF es el que antes da el primer documento; Chromium y JasperReports tardan más de 4 s en darlo:
 
 ![Tiempo, memoria y arranque en frío con el informe de 100 líneas](docs/img/charts/small-report.svg)
 
@@ -527,28 +555,29 @@ Las cifras exactas:
 
 | Motor | 100 líneas (ms) | 1.000 líneas (ms) | 5.000 líneas (ms) | Memoria por documento, 100 líneas (MB) | Arranque en frío (ms) |
 |---|---:|---:|---:|---:|---:|
-| PDFBox | 49 | 103 | 372 | 32 | 648 |
-| OpenPDF | 136 | 183 | 390 | 84 | 433 |
-| iText | 162 | 1.729 | 23.618 | 77 | 1.162 |
-| OpenHTMLtoPDF | 132 | 709 | 2.935 | 68 | 1.764 |
-| Flying Saucer | 202 | 685 | 2.726 | 114 | 1.999 |
-| Chromium | 826 | 2.275 | 10.506 | 125 | 4.919 |
-| JasperReports | 196 | 289 | 822 | 89 | 4.967 |
-| DynamicReports | 469 | 589 | 1.190 | 142 | 2.306 |
-| Apache FOP | 192 | 858 | 3.780 | 109 | 2.665 |
+| PDFBox | 52 | 106 | 418 | 26 | 1.074 |
+| OpenPDF | 348 | 370 | 631 | 199 | 715 |
+| iText | 128 | 1.287 | 18.973 | 75 | 924 |
+| OpenHTMLtoPDF | 168 | 704 | 2.862 | 81 | 1.874 |
+| Flying Saucer | 505 | 822 | 2.725 | 241 | 2.188 |
+| Chromium | 1.103 | 2.719 | 9.810 | 123 | 4.779 |
+| JasperReports | 574 | 622 | 1.023 | 207 | 4.150 |
+| DynamicReports | 864 | 954 | 1.471 | 262 | 2.476 |
+| Apache FOP | 207 | 699 | 3.005 | 118 | 2.323 |
 
 Qué se repite y qué no:
 
-- **El orden por grupos se repite en las dos primeras ejecuciones.** Con 100 líneas, PDFBox es el más rápido en las tres. En las dos primeras le sigue un grupo de entre 110 y 165 ms (OpenPDF, OpenHTMLtoPDF e iText), luego otro de entre 170 y 215 ms (FOP, JasperReports y Flying Saucer), y después DynamicReports y Chromium. Dentro de cada grupo el orden cambia de una ejecución a otra.
-- **Los valores absolutos no son estables.** En la tercera ejecución, los seis últimos motores medidos (de FOP a PDFBox) fueron entre 1,4 y 8 veces más lentos que en las dos primeras, todos a la vez y también en el arranque en frío: el equipo se ralentizó durante ese tramo. La mediana deja fuera ese ruido, pero muestra por qué no hay que decidir por una sola ejecución.
+- **El orden se repite en las tres ejecuciones.** Con 100 líneas, PDFBox es el más rápido en las tres y Chromium el más lento. Entre medias, iText, OpenHTMLtoPDF y FOP van siempre por delante de los motores que escriben con OpenPDF.
+- **Los valores absolutos no son del todo estables.** En la segunda ejecución, los tres últimos motores medidos (OpenHTMLtoPDF, OpenPDF y PDFBox) fueron entre un 20 y un 38 % más lentos que en las otras dos, todos a la vez: el equipo se ralentizó durante ese tramo. Fuera de él, solo Chromium con 1.000 líneas e iText con 5.000 varían más de un 15 %. La mediana deja fuera ese ruido, pero muestra por qué no hay que decidir por una sola ejecución.
 
 Lo que dicen las cifras:
 
-- **Los motores de informes escalan mejor.** JasperReports multiplica su tiempo por 4,2 al pasar de 100 a 5.000 líneas, y DynamicReports por 2,5. Están hechos para listados largos. A cambio, JasperReports tarda 5 s en arrancar en frío, en buena parte por compilar sus ocho plantillas. En un proceso que genera un único PDF y termina, ese arranque pesa más que todo lo demás.
-- **El etiquetado de iText escala mal.** iText es rápido con 100 líneas, pero tarda 23,6 s con 5.000, 146 veces más. Un perfil con JFR atribuye más de la mitad del tiempo al etiquetado: `LayoutTaggingHelper.scanForNearestNextSiblingIndex` recorre los hermanos de cada celda de la tabla. La accesibilidad automática de iText se paga en informes con tablas muy largas.
-- **Los motores HTML escalan de forma parecida a FOP.** OpenHTMLtoPDF, Flying Saucer y FOP multiplican su tiempo por entre 13 y 22: maquetar CSS o XSL-FO cuesta más por línea que rellenar bandas.
-- **Chromium es el más lento con documentos pequeños** (826 ms) y uno de los más lentos con grandes (10,5 s). Imprime dos veces por el índice, pasa el PDF por PDFBox y habla con un proceso externo. Es el precio del CSS completo.
-- **PDFBox es el más rápido y el que menos memoria asigna,** pero solo después de desactivar GSUB. Con la configuración por defecto asigna 243 MB por documento en lugar de 31.
+- **Los motores de informes escalan mejor.** Pasar de 100 a 5.000 líneas le cuesta 449 ms más a JasperReports, 607 ms a DynamicReports y 283 ms a OpenPDF. Están hechos para listados largos. A cambio, JasperReports tarda 4,2 s en arrancar en frío, en buena parte por compilar sus ocho plantillas. En un proceso que genera un único PDF y termina, ese arranque pesa más que todo lo demás.
+- **El etiquetado de iText escala mal.** iText es rápido con 100 líneas, pero tarda 19 s con 5.000, 148 veces más. Un perfil con JFR atribuye más de la mitad del tiempo al etiquetado: `LayoutTaggingHelper.scanForNearestNextSiblingIndex` recorre los hermanos de cada celda de la tabla. La accesibilidad automática de iText se paga en informes con tablas muy largas.
+- **Los motores HTML escalan de forma parecida a FOP.** OpenHTMLtoPDF, Flying Saucer y FOP añaden entre 2,2 y 2,8 s al pasar de 100 a 5.000 líneas: maquetar CSS o XSL-FO cuesta más por línea que rellenar bandas.
+- **Chromium es el más lento con documentos pequeños** (1,1 s) y uno de los más lentos con grandes (9,8 s). Imprime dos veces por el índice, pasa el PDF por PDFBox y habla con un proceso externo. Es el precio del CSS completo.
+- **PDFBox es el más rápido y el que menos memoria asigna,** pero solo después de desactivar GSUB. Con la configuración por defecto asigna 216 MB por documento en lugar de 30.
+- **Los dibujos navideños pesan según cómo trate el motor las imágenes.** Los cuatro motores que escriben con OpenPDF o con su fork (OpenPDF, Flying Saucer, JasperReports y DynamicReports) son los más lentos con 100 líneas después de Chromium, y asignan entre 199 y 262 MB por documento. OpenPDF decodifica cada PNG a píxeles y los vuelve a comprimir al escribir cada documento. Los cinco dibujos son 13 MB de píxeles, y una prueba aislada mide 255 ms y 130 MB por documento solo por ellos. PDFBox, que copia los datos ya comprimidos del PNG, apenas los nota. Si generas muchos documentos pequeños con imágenes grandes, este coste puede pesar más que el motor.
 
 ### 10.3 Guía de decisión
 
@@ -556,12 +585,12 @@ Lo que dicen las cifras:
 
 | Si tu prioridad es... | Elige | Porque... |
 |---|---|---|
-| Maquetar con HTML y CSS y cumplir PDF/UA | OpenHTMLtoPDF | Pasa PDF/A-2A y PDF/UA-1 con 65 líneas de Java y una plantilla web |
-| CSS moderno (flexbox, grid, SVG) | Chromium | Es el único con todo el CSS; asume 0,8-10 s por documento y un navegador en el servidor |
-| Listados largos agrupados y totalizados | JasperReports | Escala mejor (×4,2) y tiene diseñador visual; sin PDF/UA en la edición libre |
+| Maquetar con HTML y CSS y cumplir PDF/UA | OpenHTMLtoPDF | Pasa PDF/A-2A y PDF/UA-1 con 77 líneas de Java y una plantilla web |
+| CSS moderno (flexbox, grid, SVG) | Chromium | Es el único con todo el CSS; asume de 1 a 10 s por documento y un navegador en el servidor |
+| Listados largos agrupados y totalizados | JasperReports | Escala mejor (de 0,6 a 1,0 s entre 100 y 5.000 líneas) y tiene diseñador visual; sin PDF/UA en la edición libre |
 | Accesibilidad sin HTML ni AGPL | Apache FOP | PDF/A-2A y PDF/UA-1, licencia Apache; exige aprender XSL-FO |
 | API de documento en Java con PDF/UA | iText | Etiqueta solo; licencia AGPL o comercial, y cuidado con las tablas enormes |
-| Máximo rendimiento y control total | PDFBox u OpenPDF | 49 y 136 ms; todo el diseño es código Java tuyo |
+| Máximo rendimiento y control total | PDFBox u OpenPDF | PDFBox: 52 ms con 100 líneas y 418 con 5.000. OpenPDF escala casi igual (631 ms), pero recodifica cada imagen. Todo el diseño es código Java tuyo |
 
 ## 11. Configuraciones avanzadas
 
@@ -573,7 +602,7 @@ jbang benchmark --engines itext --variants DEFAULT,UNTAGGED --lines 100,5000 --r
 
 ### 11.1 Lo que cambia una sola opción
 
-Una ejecución por motor, salvo Chromium, que necesitó tres. Las cifras de cada fila se comparan entre sí: vienen de otra ejecución que la sección 10, así que sus valores absolutos no coinciden exactamente con los de allí. Todas están en `docs/results/variants.md`.
+Una ejecución por motor, salvo Chromium, que se midió tres veces porque varía mucho de una medición a otra. Las cifras de cada fila se comparan entre sí: vienen de otra ejecución que la sección 10, así que sus valores absolutos no coinciden exactamente con los de allí. Todas están en `docs/results/variants.md`.
 
 ![Configuración del tutorial frente a una variante por motor: tiempo con 5.000 líneas, memoria y arranque en frío](docs/img/charts/variants.svg)
 
@@ -581,20 +610,20 @@ Cada celda va de la configuración del tutorial a la variante:
 
 | Motor | Variante | Qué cambia | 100 líneas (ms) | 5.000 líneas (ms) | Memoria, 100 líneas (MB) | Arranque en frío (ms) | Qué se pierde |
 |---|---|---|---:|---:|---:|---:|---|
-| PDFBox | `GSUB` | La sustitución de glifos que PDFBox aplica por defecto | 45 → 201 | 353 → 5.143 | 31 → 244 | 661 → 1.080 | Nada: es la configuración de serie |
-| OpenPDF | `FULL_COMPRESSION` | `writer.setFullCompression()` | 114 → 164 | 391 → 385 | 84 → 84 | 500 → 436 | Nada; el fichero baja de 146 a 141 KB |
-| iText | `UNTAGGED` | Un `PdfDocument` sin `PdfADocument` ni `setTagged()` | 123 → 60 | 23.566 → 1.918 | 77 → 52 | 1.001 → 653 | PDF/A-2A y PDF/UA-1 |
-| OpenHTMLtoPDF | `PDFA_2B` | Sin `usePdfUaAccessibility`, y PDF/A-2B en lugar de 2A | 138 → 92 | 3.008 → 1.254 | 68 → 52 | 2.175 → 1.688 | PDF/UA-1 y el nivel A de PDF/A |
-| Flying Saucer | `FAST_COMPRESSION` | `renderer.setCompression(1)` | 193 → 175 | 3.106 → 1.595 | 114 → 112 | 2.054 → 2.323 | Un 10 % más de tamaño |
-| Chromium | `LIGHT_FIRST_PASS` | La primera impresión, que solo cuenta páginas, sin etiquetas, marcadores ni fondos | 1.195 → 1.201 | 15.065 → 12.701 | 125 → 117 | 6.437 → 6.652 | Nada: el PDF final es el mismo |
-| JasperReports | `PRECOMPILED` | Carga `.jasper` compilados durante la build | 285 → 232 | 1.023 → 1.010 | 89 → 89 | 6.675 → 1.950 | Nada; hay que recompilar al cambiar de versión |
-| Apache FOP | `NO_COMPLEX_SCRIPTS` | `FopFactoryBuilder.setComplexScriptFeatures(false)` | 261 → 218 | 4.424 → 3.774 | 109 → 91 | 3.728 → 3.356 | El árabe y las escrituras índicas |
+| PDFBox | `GSUB` | La sustitución de glifos que PDFBox aplica por defecto | 51 → 196 | 390 → 5.008 | 26 → 219 | 728 → 1.012 | Nada: es la configuración de serie |
+| OpenPDF | `FULL_COMPRESSION` | `writer.setFullCompression()` | 356 → 335 | 629 → 559 | 199 → 199 | 726 → 639 | Nada; el fichero baja de 414 a 408 KB |
+| iText | `UNTAGGED` | Un `PdfDocument` sin `PdfADocument` ni `setTagged()` | 104 → 57 | 18.840 → 1.646 | 75 → 51 | 915 → 761 | PDF/A-2A y PDF/UA-1 |
+| OpenHTMLtoPDF | `PDFA_2B` | Sin `usePdfUaAccessibility`, y PDF/A-2B en lugar de 2A | 167 → 115 | 3.034 → 1.318 | 82 → 67 | 2.000 → 1.895 | PDF/UA-1 y el nivel A de PDF/A |
+| Flying Saucer | `FAST_COMPRESSION` | `renderer.setCompression(1)` | 522 → 513 | 2.807 → 1.541 | 241 → 241 | 2.123 → 1.915 | Un 4 % más de tamaño |
+| Chromium | `LIGHT_FIRST_PASS` | La primera impresión, que solo cuenta páginas, sin etiquetas, marcadores ni fondos | 1.016 → 918 | 9.687 → 8.530 | 124 → 115 | 4.741 → 4.441 | Nada: el PDF final es el mismo |
+| JasperReports | `PRECOMPILED` | Carga `.jasper` compilados durante la build | 568 → 566 | 1.005 → 1.035 | 207 → 207 | 4.120 → 1.571 | Nada; hay que recompilar al cambiar de versión |
+| Apache FOP | `NO_COMPLEX_SCRIPTS` | `FopFactoryBuilder.setComplexScriptFeatures(false)` | 195 → 157 | 3.183 → 2.292 | 118 → 101 | 2.158 → 2.004 | El árabe y las escrituras índicas |
 
 Lo que enseñan las mediciones:
 
-- **La accesibilidad es lo que más cuesta.** iText sin etiquetas genera las 5.000 líneas 12 veces más rápido, y OpenHTMLtoPDF sin PDF/UA 2,4 veces más rápido y con un 24 % menos de memoria. Es el precio de construir el árbol de estructura. Si tu documento no tiene que ser accesible, ahorras mucho; si tiene que serlo, ese coste no se puede evitar.
-- **Una opción de compresión puede valer el doble.** Flying Saucer comprime por defecto con el nivel máximo de Deflate (9). Con el nivel 1 tarda la mitad con 5.000 líneas, y el fichero solo crece un 10 % (de 194 a 213 KB, medido por `FlyingSaucerVariantsTest`).
-- **Precompilar elimina casi todo el arranque de JasperReports:** de 6,7 s a 2,0 s. Las plantillas se compilan durante la build con el plugin oficial de Maven, y el generador carga los `.jasper` con `JRLoader`:
+- **La accesibilidad es lo que más cuesta.** iText sin etiquetas genera las 5.000 líneas 11 veces más rápido, y OpenHTMLtoPDF sin PDF/UA 2,3 veces más rápido y con un 19 % menos de memoria. Es el precio de construir el árbol de estructura. Si tu documento no tiene que ser accesible, ahorras mucho; si tiene que serlo, ese coste no se puede evitar.
+- **Una opción de compresión puede valer casi el doble.** Flying Saucer comprime por defecto con el nivel máximo de Deflate (9). Con el nivel 1 tarda un 45 % menos con 5.000 líneas, y el fichero solo crece un 4 % (de 460 a 478 KB, medido por `FlyingSaucerVariantsTest`).
+- **Precompilar elimina casi todo el arranque de JasperReports:** de 4,1 s a 1,6 s. Las plantillas se compilan durante la build con el plugin oficial de Maven, y el generador carga los `.jasper` con `JRLoader`:
 
 ```xml
                 <groupId>net.sf.jasperreports</groupId>
@@ -604,10 +633,10 @@ Lo que enseñan las mediciones:
 ```
 
   Los `.jasper` quedan atados a la versión de la biblioteca (la 7.0 rompió la compatibilidad con los anteriores), así que compilarlos en la build es más seguro que versionarlos.
-- **La configuración por defecto de PDFBox es la peor.** Con GSUB activado, tarda 14,6 veces más con 5.000 líneas y asigna 7,8 veces más memoria.
-- **FOP mejora poco sin escrituras complejas:** un 15 % menos de tiempo y un 16 % menos de memoria, sin perder PDF/A-2A ni PDF/UA-1.
-- **La compresión completa de OpenPDF apenas cambia nada.** Con 5.000 líneas tarda lo mismo, y el fichero baja un 3 % (de 146 a 141 KB, medido por `OpenPdfVariantsTest`): casi todo el peso son las fuentes y las imágenes, que ya van comprimidas.
-- **La primera pasada ligera de Chromium solo ayuda con documentos grandes.** Con 100 líneas no cambia nada; con 5.000 ahorra un 16 %, de 15,1 a 12,7 s en la mediana de tres ejecuciones. Una sola ejecución daba aquí resultados contradictorios: Chromium varía mucho de una medición a otra.
+- **La configuración por defecto de PDFBox es la peor.** Con GSUB activado, tarda 12,8 veces más con 5.000 líneas y asigna 8,4 veces más memoria.
+- **FOP gana bastante sin escrituras complejas:** un 28 % menos de tiempo con 5.000 líneas y un 14 % menos de memoria, sin perder PDF/A-2A ni PDF/UA-1. Si tus documentos no tienen árabe ni escrituras índicas, es la opción de FOP que más rinde.
+- **La compresión completa de OpenPDF apenas cambia nada.** Con 5.000 líneas tarda un 11 % menos, una diferencia del orden del ruido de una sola ejecución, y el fichero baja un 1,4 % (de 414 a 408 KB, medido por `OpenPdfVariantsTest`): casi todo el peso son las fuentes y las imágenes, que ya van comprimidas.
+- **La primera pasada ligera de Chromium ayuda sobre todo con documentos grandes.** Con 5.000 líneas ahorra un 12 %, de 9,7 a 8,5 s en la mediana de tres ejecuciones, y gana en las tres. Con 100 líneas la mediana baja un 10 %, pero las ejecuciones de las dos configuraciones se solapan: Chromium varía mucho de una medición a otra.
 
 ### 11.2 Otras opciones, por biblioteca
 
@@ -615,11 +644,12 @@ Lo que la documentación ofrece y el tutorial no ha medido. La última columna d
 
 | Biblioteca | Opción | Qué hace | ¿Para este informe? |
 |---|---|---|---|
-| PDFBox | `new PDDocument(IOUtils.createTempFileOnlyStreamCache())` | Guarda los búferes del documento en ficheros temporales en lugar del heap | No: 31 MB por documento no lo justifican; es para documentos enormes |
+| PDFBox | `new PDDocument(IOUtils.createTempFileOnlyStreamCache())` | Guarda los búferes del documento en ficheros temporales en lugar del heap | No: 26 MB por documento no lo justifican; es para documentos enormes |
 | PDFBox | Propiedad `org.apache.pdfbox.filter.deflatelevel` (de -1 a 9) | Nivel de compresión de los flujos | Sí, por lo que ha valido en Flying Saucer |
 | PDFBox | `PDImageXObject.createFromByteArray` con PNG | Copia los datos comprimidos del PNG sin volver a codificarlos | Ya se usa; `LosslessFactory` recodifica y es más lento |
 | OpenPDF | `writer.setCompressionLevel(0..9)` | Nivel de compresión de los flujos | Sí, es el mismo ajuste que ha valido en Flying Saucer |
-| OpenPDF | `PdfPTable.setComplete(false)` y añadir la tabla por bloques | Escribe las filas ya completas y las libera | Solo con tablas mucho más largas: 5.000 filas tardan 390 ms |
+| OpenPDF | `PdfPTable.setComplete(false)` y añadir la tabla por bloques | Escribe las filas ya completas y las libera | Solo con tablas mucho más largas: 5.000 filas tardan 631 ms |
+| OpenPDF | Dibujos en JPEG en lugar de PNG | Un JPEG se incrusta tal cual (`DCTDecode`), sin decodificarlo ni volver a comprimirlo | Probablemente sí: los dibujos le cuestan 255 ms por documento. A cambio, el JPEG deja artefactos en los colores planos; sin medir |
 | iText | `new Table(widths, true)` con `flush()` y `complete()` | Tabla grande: escribe las filas según se añaden | Quizá contra el coste del etiquetado; sin probar junto al índice, que se mueve a su sitio al final |
 | iText | `immediateFlush = true` | Escribe cada página al llenarla | Exige otra estrategia para el índice (dos pasadas) |
 | iText | `WriterProperties.useSmartMode()` | Reutiliza recursos idénticos | No: sirve sobre todo al unir PDF |
@@ -644,7 +674,7 @@ En las notas de versión recientes hay tres novedades de rendimiento:
 
 - **FOP 2.12** reduce la memoria de los documentos grandes y etiquetados.
 - **JasperReports 7.0.6** añadió el plugin de Maven que usa la variante precompilada.
-- **iText 9.1** aceleró el etiquetado de tablas grandes: su propio ejemplo, una tabla etiquetada de 50.000 celdas, pasa de 300 s a 7,5 s. La versión del tutorial ya lo incluye, y aun así la tabla de 5.000 filas tarda 23,6 s etiquetada, así que algo de este informe no aprovecha esa mejora.
+- **iText 9.1** aceleró el etiquetado de tablas grandes: su propio ejemplo, una tabla etiquetada de 50.000 celdas, pasa de 300 s a 7,5 s. La versión del tutorial ya lo incluye, y aun así la tabla de 5.000 filas tarda 19 s etiquetada, así que algo de este informe no aprovecha esa mejora.
 
 Las de PDFBox y OpenPDF no anuncian cambios de rendimiento.
 
@@ -703,18 +733,19 @@ Aun así, la serie confirma dos movimientos que coinciden con el resto del tutor
 
 ## 14. Conclusiones
 
-1. **El mismo informe se puede generar con nueve tecnologías, pero el código necesario va de 37 a 855 líneas de Java.** La diferencia la absorbe quién maqueta: tu código (PDFBox, 855 líneas), una plantilla (los motores HTML, 456 líneas compartidas) o un formato propio (JRXML, 878 líneas; XSLT y configuración de FOP, 558 líneas).
-2. **HTML y CSS son una forma realista de maquetar PDF sin aprender una API de dibujo,** con dos condiciones. La primera es escribir CSS 2.1 más Paged Media, sin flexbox ni grid. La segunda es conocer las extensiones y limitaciones del motor: `-fs-table-paginate`, el ancho de la primera página, las cajas de margen declaradas una vez. Con eso OpenHTMLtoPDF produce el PDF más completo del tutorial, PDF/A-2A y PDF/UA-1 válidos, en 132 ms.
+1. **El mismo informe se puede generar con nueve tecnologías, pero el código necesario va de 49 a 900 líneas de Java.** La diferencia la absorbe quién maqueta: tu código (PDFBox, 900 líneas), una plantilla (los motores HTML, 501 líneas compartidas) o un formato propio (JRXML, 922 líneas; XSLT y configuración de FOP, 609 líneas).
+2. **HTML y CSS son una forma realista de maquetar PDF sin aprender una API de dibujo,** con dos condiciones. La primera es escribir CSS 2.1 más Paged Media, sin flexbox ni grid. La segunda es conocer las extensiones y limitaciones del motor: `-fs-table-paginate`, el ancho de la primera página, las cajas de margen declaradas una vez. Con eso OpenHTMLtoPDF produce el PDF más completo del tutorial, PDF/A-2A y PDF/UA-1 válidos, en 168 ms.
 3. **Solo tres de nueve motores producen un PDF que valida como accesible:** OpenHTMLtoPDF, iText y FOP. Con la Ley Europea de Accesibilidad en vigor, este criterio puede descartar opciones antes que el rendimiento. Tres motores más etiquetan sin llegar a validar.
 4. **Una sola opción de configuración pesa tanto como elegir otra biblioteca.**
-   - PDFBox con su configuración de serie (GSUB activado) tarda 15 veces más con 5.000 líneas y asigna 8 veces más memoria.
-   - iText sin etiquetas genera las 5.000 líneas 12 veces más rápido.
-   - Flying Saucer con compresión de nivel 1 tarda la mitad.
-   - JasperReports con plantillas precompiladas arranca 3,4 veces antes.
+   - PDFBox con su configuración de serie (GSUB activado) tarda 13 veces más con 5.000 líneas y asigna 8 veces más memoria.
+   - iText sin etiquetas genera las 5.000 líneas 11 veces más rápido.
+   - Flying Saucer con compresión de nivel 1 tarda un 45 % menos.
+   - JasperReports con plantillas precompiladas arranca 2,6 veces antes.
 
    Mide antes de elegir y mide después de configurar.
-5. **Para listados largos, los motores de informes escalan mejor:** JasperReports pasa de 196 ms a 822 ms entre 100 y 5.000 líneas, mientras iText, con etiquetado, pasa de 162 ms a 23,6 s.
+5. **Para listados largos, los motores de informes escalan mejor:** JasperReports pasa de 574 ms a 1,0 s entre 100 y 5.000 líneas, mientras iText, con etiquetado, pasa de 128 ms a 19 s.
 6. **Gratis no siempre significa sin condiciones.** iText es AGPL: o publicas tu aplicación con la misma licencia o pagas. JasperReports reserva el etiquetado a sus extensiones de pago. DynamicReports no publica versiones desde 2023 y ata el proyecto a JasperReports 6.
 7. **Solo JasperReports y los motores HTML permiten cambiar el diseño sin programar Java:** el primero con Jaspersoft Studio, los segundos con cualquier editor web y la vista de impresión del navegador. En el resto, cada cambio de diseño pasa por un desarrollador.
 8. **El interés se concentra en PDFBox e iText.** En Stack Overflow, normalizado por la caída general del sitio, PDFBox triplica su peso entre 2016 y 2025 (de 17,5 a 52,3 preguntas por cada 100.000) e iText sigue siendo la más preguntada (79,8). DynamicReports no tiene ninguna pregunta desde 2024.
+9. **Las imágenes también se miden.** Los cinco dibujos navideños son el mismo PNG para todos, pero OpenPDF, y con él Flying Saucer, JasperReports y DynamicReports, los decodifica y los vuelve a comprimir en cada documento: unos 255 ms y 130 MB más por documento. PDFBox copia los datos ya comprimidos y apenas los nota. Un diseño más vistoso puede cambiar el orden de los motores.
 

@@ -5,30 +5,34 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import com.example.pdf.model.ReportAssets;
+import com.example.pdf.model.ReportAssets.Decoration;
 import com.example.pdf.model.ReportAssets.FontStyle;
 import com.itextpdf.io.font.FontProgram;
 import com.itextpdf.io.font.FontProgramFactory;
 import com.itextpdf.io.font.PdfEncodings;
+import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
+import com.itextpdf.kernel.pdf.xobject.PdfImageXObject;
 
 /** The design of the shared stylesheet in iText terms: colours, sizes in points and the fonts of one document. */
 final class Theme {
 
-    static final Color NAVY = rgb(0x0A1633);
-    static final Color MAGENTA = rgb(0xC2185B);
-    static final Color GREY_TEXT = rgb(0x5B6478);
-    static final Color GREY_LINE = rgb(0x8A93A6);
-    static final Color RULE = rgb(0xDDE1E8);
-    static final Color SHADE = rgb(0xF4F5F8);
-    static final Color GROUP = rgb(0xE3E6EE);
-    static final Color PINK = rgb(0xFCEFF4);
-    static final Color PINK_SHADE = rgb(0xF6DCE6);
+    static final Color PINE = rgb(0x123B2A);
+    static final Color CRIMSON = rgb(0xC62828);
+    static final Color GREY_TEXT = rgb(0x5F6B63);
+    static final Color GREY_LINE = rgb(0x8F9A92);
+    static final Color RULE = rgb(0xDCE3DD);
+    static final Color SHADE = rgb(0xF3F6F1);
+    static final Color GROUP = rgb(0xE1EADF);
+    static final Color PINK = rgb(0xFBECEC);
+    static final Color PINK_SHADE = rgb(0xF4D9D9);
     static final Color GREEN = rgb(0x1B7F4C);
     static final Color RED = rgb(0xB3261E);
     static final Color WHITE = rgb(0xFFFFFF);
+    static final Color GOLD = rgb(0xD4A017);
 
     static final float MARGIN_TOP = mm(22);
     static final float MARGIN_RIGHT = mm(18);
@@ -53,10 +57,18 @@ final class Theme {
     final PdfFont bold;
     final PdfFont italic;
 
+    /** One image object per decoration and document, drawn as many times as needed. */
+    private final Map<Decoration, PdfImageXObject> decorations = new EnumMap<>(Decoration.class);
+
     Theme() throws IOException {
         regular = font(FontStyle.REGULAR);
         bold = font(FontStyle.BOLD);
         italic = font(FontStyle.ITALIC);
+    }
+
+    PdfImageXObject decoration(Decoration decoration) {
+        return decorations.computeIfAbsent(decoration,
+                d -> new PdfImageXObject(ImageDataFactory.create(d.png())));
     }
 
     static float mm(double millimetres) {

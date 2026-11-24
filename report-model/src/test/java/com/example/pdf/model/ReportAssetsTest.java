@@ -1,13 +1,19 @@
 package com.example.pdf.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.awt.Font;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.imageio.ImageIO;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class ReportAssetsTest {
 
@@ -18,7 +24,8 @@ class ReportAssetsTest {
     @Test
     void theFontCoversEveryCharacterOfTheReport() throws Exception {
         SalesReport report = SampleData.report();
-        List<String> texts = new ArrayList<>(List.of(ReportText.header(), ReportText.DASHBOARD_TEXT, report.insight()));
+        List<String> texts = new ArrayList<>(List.of(ReportText.header(), ReportText.DASHBOARD_TEXT, report.insight(),
+                ReportText.GREETING));
         texts.addAll(ReportText.NOTES);
         texts.addAll(ReportText.NOTE_BULLETS);
         texts.addAll(report.summary());
@@ -36,5 +43,20 @@ class ReportAssetsTest {
     @Test
     void theLogoIsAPng() {
         assertThat(ReportAssets.logoPng()).startsWith(0x89, 'P', 'N', 'G');
+    }
+
+    /**
+     * PDF/A-1 and the PDF/A checker of OpenPDF reject transparency, so every decoration is opaque; each one has the
+     * proportions of the size it is printed at, and enough pixels to print sharp.
+     */
+    @ParameterizedTest
+    @EnumSource(ReportAssets.Decoration.class)
+    void decorationsAreOpaquePngsOfTheirPrintedProportions(ReportAssets.Decoration decoration) throws Exception {
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(decoration.png()));
+        assertThat(image.getColorModel().hasAlpha()).as("alpha channel").isFalse();
+        double dpi = image.getWidth() / (decoration.widthMm() / 25.4);
+        assertThat(dpi).as("resolution").isGreaterThanOrEqualTo(199);
+        assertThat((double) image.getWidth() / image.getHeight()).as("aspect ratio")
+                .isCloseTo((double) decoration.widthMm() / decoration.heightMm(), within(0.02));
     }
 }

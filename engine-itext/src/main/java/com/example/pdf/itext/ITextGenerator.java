@@ -27,6 +27,7 @@ import com.example.pdf.model.PdfGenerator;
 import com.example.pdf.model.ProductMonthRow;
 import com.example.pdf.model.RegionSales;
 import com.example.pdf.model.ReportAssets;
+import com.example.pdf.model.ReportAssets.Decoration;
 import com.example.pdf.model.ReportText;
 import com.example.pdf.model.SaleLine;
 import com.example.pdf.model.SalesReport;
@@ -66,6 +67,7 @@ import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.BorderCollapsePropertyValue;
 import com.itextpdf.layout.properties.BorderRadius;
+import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
@@ -126,7 +128,7 @@ public final class ITextGenerator implements PdfGenerator {
 
         try (Document document = new Document(pdf, PageSize.A4, false)) {
             document.setMargins(MARGIN_TOP, MARGIN_RIGHT, MARGIN_BOTTOM, MARGIN_LEFT);
-            document.setFont(theme.regular).setFontSize(BODY_SIZE).setFontColor(Theme.NAVY);
+            document.setFont(theme.regular).setFontSize(BODY_SIZE).setFontColor(Theme.PINE);
 
             cover(document, pdf, theme, report);
             Map<Section, Integer> sectionPages = new EnumMap<>(Section.class);
@@ -164,12 +166,13 @@ public final class ITextGenerator implements PdfGenerator {
         logo.getAccessibilityProperties().setAlternateDescription(ReportText.LOGO_ALT);
         document.add(logo);
         document.add(line(ReportText.COMPANY, theme.bold, 13, Theme.WHITE, height - mm(68), 13 * LINE_HEIGHT));
-        float top = height - band - mm(25);
-        Paragraph title = line(ReportText.TITLE, theme.bold, 34, Theme.NAVY, top, 34 * 1.15f);
+        float garland = mm(Decoration.GARLAND.heightMm());
+        float top = height - band - garland - mm(6);
+        Paragraph title = line(ReportText.TITLE, theme.bold, 34, Theme.PINE, top, 34 * 1.15f);
         title.getAccessibilityProperties().setRole(StandardRoles.H1);
         document.add(title);
         top -= 34 * 1.15f + mm(4);
-        document.add(line(report.quarter() + " · " + ReportText.SUBTITLE, theme.regular, 15, Theme.MAGENTA, top,
+        document.add(line(report.quarter() + " · " + ReportText.SUBTITLE, theme.regular, 15, Theme.CRIMSON, top,
                 15 * LINE_HEIGHT));
         top -= 15 * LINE_HEIGHT + mm(10);
         float rule = top - mm(1.5);
@@ -178,15 +181,26 @@ public final class ITextGenerator implements PdfGenerator {
             document.add(line(meta, theme.regular, 10, Theme.GREY_TEXT, top, 10 * LINE_HEIGHT));
             top -= 10 * LINE_HEIGHT + mm(1.5);
         }
+        top -= mm(8) - mm(1.5);
+        document.add(line(ReportText.GREETING, theme.bold, 16, Theme.CRIMSON, top, 16 * LINE_HEIGHT));
 
-        // The navy band and the magenta rule are decoration: drawn under the content and marked as artifacts,
+        // The band, garland, scene and gold rule are decoration: drawn under the content and marked as artifacts,
         // so that PDF/UA does not expect them in the structure tree
         PdfPage page = pdf.getFirstPage();
         PdfCanvas canvas = new PdfCanvas(page.newContentStreamBefore(), page.getResources(), pdf);
         canvas.openTag(new CanvasArtifact());
-        canvas.setFillColor(Theme.NAVY).rectangle(0, height - band, width, band).fill();
-        canvas.setFillColor(Theme.MAGENTA).rectangle(mm(20), rule, mm(40), mm(1.5)).fill();
+        canvas.setFillColor(Theme.PINE).rectangle(0, height - band, width, band).fill();
+        image(canvas, theme, Decoration.BAND, 0, height - band);
+        image(canvas, theme, Decoration.GARLAND, 0, height - band - garland);
+        image(canvas, theme, Decoration.SCENE, 0, 0);
+        canvas.setFillColor(Theme.GOLD).rectangle(mm(20), rule, mm(40), mm(1.5)).fill();
         canvas.closeTag();
+    }
+
+    /** Draws a decoration at its natural size in millimetres, its lower left corner at (x, y). */
+    private static void image(PdfCanvas canvas, Theme theme, Decoration decoration, float x, float y) {
+        canvas.addXObjectWithTransformationMatrix(theme.decoration(decoration), mm(decoration.widthMm()), 0, 0,
+                mm(decoration.heightMm()), x, y);
     }
 
     /** One line whose line box starts at {@code top} on the cover. */
@@ -205,10 +219,10 @@ public final class ITextGenerator implements PdfGenerator {
         document.add(kpiCards(theme, report.kpis()));
 
         Div insight = new Div().setBackgroundColor(Theme.PINK)
-                .setBorder(Border.NO_BORDER).setBorderLeft(new SolidBorder(Theme.MAGENTA, mm(1.5)))
+                .setBorder(Border.NO_BORDER).setBorderLeft(new SolidBorder(Theme.CRIMSON, mm(1.5)))
                 .setBorderRadius(new BorderRadius(mm(2)))
                 .setPaddingTop(mm(4)).setPaddingRight(mm(5)).setPaddingBottom(mm(1)).setPaddingLeft(mm(5));
-        insight.add(new Paragraph(ReportText.INSIGHT_TITLE).setFont(theme.bold).setFontColor(Theme.MAGENTA)
+        insight.add(new Paragraph(ReportText.INSIGHT_TITLE).setFont(theme.bold).setFontColor(Theme.CRIMSON)
                 .setFixedLeading(BODY_SIZE * LINE_HEIGHT).setMargin(0).setMarginBottom(mm(1)));
         insight.add(paragraph(report.insight()));
         document.add(insight);
@@ -223,11 +237,11 @@ public final class ITextGenerator implements PdfGenerator {
                 .setMarginTop(mm(3)).setMarginBottom(mm(5));
         for (Kpi kpi : kpis) {
             Cell card = new Cell().setBackgroundColor(Theme.SHADE)
-                    .setBorder(Border.NO_BORDER).setBorderTop(new SolidBorder(Theme.MAGENTA, mm(1.2)))
+                    .setBorder(Border.NO_BORDER).setBorderTop(new SolidBorder(Theme.CRIMSON, mm(1.2)))
                     .setBorderRadius(new BorderRadius(mm(2.5)))
                     .setPaddingTop(mm(3.5)).setPaddingBottom(mm(3.5)).setPaddingLeft(mm(4)).setPaddingRight(mm(4));
             card.add(text(kpi.label(), theme.regular, 8, Theme.GREY_TEXT));
-            card.add(text(kpi.value(), theme.bold, 13, Theme.NAVY));
+            card.add(text(kpi.value(), theme.bold, 13, Theme.PINE));
             card.add(text(kpi.change(), theme.bold, 8.5f, kpi.positive() ? Theme.GREEN : Theme.RED));
             table.addCell(card);
         }
@@ -342,8 +356,16 @@ public final class ITextGenerator implements PdfGenerator {
 
         Link link = new Link(ReportText.DASHBOARD_TEXT, PdfAction.createURI(ReportText.DASHBOARD_URL));
         accessible(link, ReportText.DASHBOARD_TEXT);
-        document.add(new Paragraph(link.setFontColor(Theme.MAGENTA)).setFixedLeading(BODY_SIZE * LINE_HEIGHT)
+        document.add(new Paragraph(link.setFontColor(Theme.CRIMSON)).setFixedLeading(BODY_SIZE * LINE_HEIGHT)
                 .setMargin(0));
+
+        // A decorated tree closes the notes: an artifact, centred, kept whole on one page
+        Image tree = new Image(theme.decoration(Decoration.TREE))
+                .scaleAbsolute(mm(Decoration.TREE.widthMm()), mm(Decoration.TREE.heightMm()))
+                .setHorizontalAlignment(HorizontalAlignment.CENTER).setMarginTop(mm(ReportAssets.TREE_GAP_MM))
+                .setMarginBottom(0);
+        tree.getAccessibilityProperties().setRole(StandardRoles.ARTIFACT);
+        document.add(tree);
     }
 
     // ------------------------------------------------------------------ second pass: contents and furniture
@@ -357,14 +379,15 @@ public final class ITextGenerator implements PdfGenerator {
         document.add(heading(theme, ReportText.CONTENTS).setMarginBottom(mm(6)));
         // Read after the heading: an area break only creates the page when content arrives
         int contentsPage = pdf.getNumberOfPages();
+        holly(pdf, theme, contentsPage);
         Table entries = new Table(UnitValue.createPercentArray(new float[] {85, 15})).useAllAvailableWidth();
         for (Section section : Section.values()) {
             // Every page after the cover moves one place down when the contents page goes in at position 2
             String number = String.valueOf(sectionPages.get(section) + 1);
             Link link = new Link(section.heading(), PdfAction.createGoTo(section.id()));
             accessible(link, section.heading());
-            entries.addCell(entry(new Paragraph(link.setFontColor(Theme.NAVY)).setFont(theme.regular), TextAlignment.LEFT));
-            entries.addCell(entry(new Paragraph(number).setFont(theme.bold).setFontColor(Theme.MAGENTA),
+            entries.addCell(entry(new Paragraph(link.setFontColor(Theme.PINE)).setFont(theme.regular), TextAlignment.LEFT));
+            entries.addCell(entry(new Paragraph(number).setFont(theme.bold).setFontColor(Theme.CRIMSON),
                     TextAlignment.RIGHT));
         }
         document.add(entries);
@@ -395,7 +418,7 @@ public final class ITextGenerator implements PdfGenerator {
                     VerticalAlignment.BOTTOM);
             furniture(document, theme, ReportText.CONFIDENTIAL, Theme.GREY_TEXT, MARGIN_LEFT, footer, i,
                     TextAlignment.LEFT, VerticalAlignment.TOP);
-            furniture(document, theme, ReportText.pageOf(i, pages), Theme.NAVY, right, footer, i, TextAlignment.RIGHT,
+            furniture(document, theme, ReportText.pageOf(i, pages), Theme.PINE, right, footer, i, TextAlignment.RIGHT,
                     VerticalAlignment.TOP);
         }
     }
@@ -417,15 +440,30 @@ public final class ITextGenerator implements PdfGenerator {
         Paragraph heading = heading(theme, section.heading());
         heading.setDestination(section.id());
         document.add(heading);
+        holly(pdf, theme, pdf.getNumberOfPages());
         sectionPages.put(section, pdf.getNumberOfPages());
         pdf.getOutlines(false).addOutline(section.heading())
                 .addDestination(PdfDestination.makeDestination(new PdfString(section.id())));
     }
 
+    /**
+     * The holly sprig stands on the right end of the heading rule. The heading is one line at the top of the
+     * text area, so the rule sits a fixed distance below it. Drawn under the content as an artifact.
+     */
+    private static void holly(PdfDocument pdf, Theme theme, int pageNumber) {
+        PdfPage page = pdf.getPage(pageNumber);
+        float rule = page.getPageSize().getTop() - MARGIN_TOP - Theme.H2_SIZE * LINE_HEIGHT - mm(2);
+        float x = page.getPageSize().getRight() - MARGIN_RIGHT - mm(Decoration.HOLLY.widthMm());
+        PdfCanvas canvas = new PdfCanvas(page.newContentStreamBefore(), page.getResources(), pdf);
+        canvas.openTag(new CanvasArtifact());
+        image(canvas, theme, Decoration.HOLLY, x, rule);
+        canvas.closeTag();
+    }
+
     private static Paragraph heading(Theme theme, String text) {
-        Paragraph heading = new Paragraph(text).setFont(theme.bold).setFontSize(Theme.H2_SIZE).setFontColor(Theme.NAVY)
+        Paragraph heading = new Paragraph(text).setFont(theme.bold).setFontSize(Theme.H2_SIZE).setFontColor(Theme.PINE)
                 .setFixedLeading(Theme.H2_SIZE * LINE_HEIGHT).setMargin(0).setMarginBottom(mm(4)).setPaddingBottom(mm(2))
-                .setBorderBottom(new SolidBorder(Theme.MAGENTA, 0.8f));
+                .setBorderBottom(new SolidBorder(Theme.CRIMSON, 0.8f));
         heading.getAccessibilityProperties().setRole(StandardRoles.H2);
         return heading;
     }

@@ -7,7 +7,7 @@
 -->
 <jasperReport name="Summary" columnCount="4" printOrder="Horizontal" pageWidth="595" pageHeight="842" columnWidth="118" columnSpacing="7" leftMargin="51" rightMargin="51" topMargin="0" bottomMargin="0">
 	<import>com.example.pdf.model.ReportText</import>
-	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#0A1633"/>
+	<style name="Base" default="true" fontName="Noto Sans" fontSize="9.5" forecolor="#123B2A"/>
 	<style name="Change" forecolor="#B3261E" fontSize="8.5" bold="true">
 		<conditionalStyle forecolor="#1B7F4C">
 			<conditionExpression><![CDATA[$F{positive}]]></conditionExpression>
@@ -16,6 +16,8 @@
 	<parameter name="HEADER" class="java.lang.String"/>
 	<parameter name="QUARTER" class="java.lang.String"/>
 	<parameter name="CONFIDENTIAL" class="java.lang.String"/>
+	<!-- PNG bytes. Object, because the JRXML loader of Jasper 7 cannot read back the array class name "[B" -->
+	<parameter name="HOLLY" class="java.lang.Object"/>
 	<parameter name="SUMMARY_HEADING" class="java.lang.String"/>
 	<parameter name="SUMMARY" class="java.util.List"/>
 	<parameter name="INSIGHT_TITLE" class="java.lang.String"/>
@@ -25,13 +27,13 @@
 	<field name="change" class="java.lang.String"/>
 	<field name="positive" class="java.lang.Boolean"/>
 	<background height="842">
-		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="40" width="400" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{HEADER}]]></expression>
 		</element>
-		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5B6478" fontSize="7.5" hTextAlign="Right">
+		<element kind="textField" x="393" y="40" width="100" height="11" forecolor="#5F6B63" fontSize="7.5" hTextAlign="Right">
 			<expression><![CDATA[$P{QUARTER}]]></expression>
 		</element>
-		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5B6478" fontSize="7.5">
+		<element kind="textField" x="0" y="796" width="300" height="11" forecolor="#5F6B63" fontSize="7.5">
 			<expression><![CDATA[$P{CONFIDENTIAL}]]></expression>
 		</element>
 		<element kind="textField" x="293" y="796" width="200" height="11" fontSize="7.5" hTextAlign="Right" evaluationTime="Master">
@@ -43,8 +45,11 @@
 			<expression><![CDATA[$P{SUMMARY_HEADING}]]></expression>
 			<anchorNameExpression><![CDATA[$P{SUMMARY_HEADING}]]></anchorNameExpression>
 		</element>
-		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C2185B">
-			<pen lineWidth="0.8"/>
+		<element kind="line" x="0" y="92" width="493" height="1" forecolor="#C62828">
+			<pen lineWidth="0.8" lineColor="#C62828"/>
+		</element>
+		<element kind="image" x="453" y="72" width="40" height="20" scaleImage="RetainShape">
+			<expression><![CDATA[$P{HOLLY}]]></expression>
 		</element>
 		<!-- One field per paragraph: the second floats below the first, however many lines the first takes -->
 		<element kind="textField" x="0" y="103" width="493" height="28" textAdjust="StretchHeight" hTextAlign="Justified">
@@ -61,14 +66,14 @@
 	</pageHeader>
 	<detail>
 		<band height="80">
-			<!-- A rounded magenta shape under a rounded grey one: Jasper has no border on one side of a rounded box -->
-			<element kind="rectangle" x="0" y="0" width="118" height="14" forecolor="#C2185B" backcolor="#C2185B" radius="7">
+			<!-- A rounded crimson shape under a rounded grey one: Jasper has no border on one side of a rounded box -->
+			<element kind="rectangle" x="0" y="0" width="118" height="14" forecolor="#C62828" backcolor="#C62828" radius="7">
 				<pen lineWidth="0.0"/>
 			</element>
-			<element kind="rectangle" x="0" y="3" width="118" height="63" forecolor="#F4F5F8" backcolor="#F4F5F8" radius="7">
+			<element kind="rectangle" x="0" y="3" width="118" height="63" forecolor="#F3F6F1" backcolor="#F3F6F1" radius="7">
 				<pen lineWidth="0.0"/>
 			</element>
-			<element kind="textField" x="11" y="13" width="96" height="12" forecolor="#5B6478" fontSize="8.0">
+			<element kind="textField" x="11" y="13" width="96" height="12" forecolor="#5F6B63" fontSize="8.0">
 				<expression><![CDATA[$F{label}]]></expression>
 			</element>
 			<element kind="textField" x="11" y="25" width="104" height="19" fontSize="13.0" bold="true">
@@ -81,11 +86,11 @@
 	</detail>
 	<pageFooter height="57"/>
 	<summary height="67">
-		<element kind="frame" x="0" y="0" width="493" height="67" mode="Opaque" backcolor="#FCEFF4">
+		<element kind="frame" x="0" y="0" width="493" height="67" mode="Opaque" backcolor="#FBECEC">
 			<box>
-				<leftPen lineWidth="4.25" lineColor="#C2185B"/>
+				<leftPen lineWidth="4.25" lineColor="#C62828"/>
 			</box>
-			<element kind="textField" x="16" y="11" width="460" height="14" forecolor="#C2185B" bold="true">
+			<element kind="textField" x="16" y="11" width="460" height="14" forecolor="#C62828" bold="true">
 				<expression><![CDATA[$P{INSIGHT_TITLE}]]></expression>
 			</element>
 			<element kind="textField" x="16" y="28" width="460" height="28" textAdjust="StretchHeight" hTextAlign="Justified">

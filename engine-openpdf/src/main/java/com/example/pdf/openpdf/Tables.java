@@ -74,7 +74,7 @@ final class Tables {
     PdfPCell cell(Style style, String text, int column, Color background, boolean bold) {
         boolean plain = style == Style.NORMAL || style == Style.SHADE;
         BaseFont font = bold || !plain ? theme.bold : theme.regular;
-        Color color = style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.NAVY;
+        Color color = style == Style.HEADER || style == Style.GRAND ? Theme.WHITE : Theme.PINE;
         PdfPCell cell = new PdfPCell(new Phrase(text, theme.font(font, size, color)));
         cell.setLeading(size * LINE_HEIGHT, 0);
         cell.setPaddingLeft(paddingX);
@@ -87,10 +87,10 @@ final class Tables {
             cell.setNoWrap(true);
         }
         Color fill = background != null ? background : switch (style) {
-            case HEADER -> Theme.NAVY;
+            case HEADER -> Theme.PINE;
             case SHADE -> Theme.SHADE;
             case GROUP -> Theme.GROUP;
-            case GRAND -> Theme.MAGENTA;
+            case GRAND -> Theme.CRIMSON;
             default -> null;
         };
         cell.setBackgroundColor(fill);
@@ -102,7 +102,7 @@ final class Tables {
         } else if (style == Style.SUBTOTAL) {
             cell.setBorder(Rectangle.TOP);
             cell.setBorderWidthTop(0.8f);
-            cell.setBorderColorTop(Theme.NAVY);
+            cell.setBorderColorTop(Theme.PINE);
         }
         return cell;
     }

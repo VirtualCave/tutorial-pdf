@@ -12,6 +12,7 @@ import org.assertj.core.data.Offset;
 
 import com.example.pdf.model.Formats;
 import com.example.pdf.model.RegionSales;
+import com.example.pdf.model.ReportAssets;
 import com.example.pdf.model.ReportText;
 import com.example.pdf.model.SaleLine;
 import com.example.pdf.model.SalesReport;
@@ -77,7 +78,7 @@ public final class DesignContract {
     private static void cover(SoftAssertions soft, PdfFacts pdf, SalesReport report) {
         String cover = pdf.pageTexts().getFirst();
         soft.assertThat(cover).as("cover").contains(ReportText.TITLE, ReportText.COMPANY, report.quarter(),
-                ReportText.PREPARED_BY, ReportText.CONFIDENTIAL);
+                ReportText.PREPARED_BY, ReportText.CONFIDENTIAL, ReportText.GREETING);
         soft.assertThat(cover).as("the cover has no footer").doesNotContain("Page 1 of");
     }
 
@@ -174,7 +175,9 @@ public final class DesignContract {
         soft.assertThat(pdf.notEmbeddedFonts()).as("fonts that are not embedded").isEmpty();
         soft.assertThat(pdf.fonts()).as("fonts").isNotEmpty().allMatch(name -> name.contains("NotoSans"),
                 "is Noto Sans");
-        soft.assertThat(pdf.images()).as("images (logo and chart)").isGreaterThanOrEqualTo(2);
+        // The logo, the chart and the five decorations; an engine may embed a decoration more than once
+        soft.assertThat(pdf.images()).as("images (logo, chart and the five decorations)")
+                .isGreaterThanOrEqualTo(2 + ReportAssets.Decoration.values().length);
         soft.assertThat(pdf.uris()).as("external links").contains(ReportText.DASHBOARD_URL);
         for (Section section : Section.values()) {
             soft.assertThat(pdf.outline()).as("bookmarks").anyMatch(title -> title.contains(section.heading()));

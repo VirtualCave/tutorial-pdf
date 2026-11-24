@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" th:lang="${t.language()}" lang="en">
 <head>
     <meta charset="UTF-8"/>
-    <title th:text="${view.documentTitle(report)}">Quarterly Sales Report</title>
+    <title th:text="${view.documentTitle(report)}">Christmas Sales Report</title>
     <meta name="author" th:content="${t.author()}"/>
     <meta name="subject" th:content="${t.title() + ' - ' + t.subtitle()}"/>
     <meta name="keywords" th:content="${t.keywords()}"/>
@@ -20,13 +20,16 @@
         <img class="cover-logo" th:src="${logo}" th:alt="${t.logoAlt()}" src="logo.png" alt="logo"/>
         <p class="cover-company" th:text="${t.company()}">Company</p>
     </div>
+    <div class="cover-garland"></div>
     <div class="cover-body">
         <h1 class="cover-title" th:text="${t.title()}">Title</h1>
         <p class="cover-subtitle" th:text="${report.quarter() + ' · ' + t.subtitle()}">Quarter</p>
         <div class="cover-rule"></div>
         <p class="cover-meta" th:text="${t.preparedBy()}">Prepared by</p>
         <p class="cover-meta" th:text="${t.confidential()}">Confidential</p>
+        <p class="cover-greeting" th:text="${t.greeting()}">Greeting</p>
     </div>
+    <div class="cover-scene"></div>
 </div>
 
 <div class="contents">
@@ -160,6 +163,7 @@
     </ul>
     <p th:text="${t.notes()[1]}">Note</p>
     <p><a class="external" th:href="${t.dashboardUrl()}" th:text="${t.dashboardText()}" href="#">Dashboard</a></p>
+    <div class="notes-tree"></div>
 </div>
 
 </body>

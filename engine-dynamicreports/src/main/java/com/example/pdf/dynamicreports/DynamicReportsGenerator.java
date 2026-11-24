@@ -29,6 +29,7 @@ import com.example.pdf.model.PdfGenerator;
 import com.example.pdf.model.ProductMonthRow;
 import com.example.pdf.model.RegionSales;
 import com.example.pdf.model.ReportAssets;
+import com.example.pdf.model.ReportAssets.Decoration;
 import com.example.pdf.model.ReportText;
 import com.example.pdf.model.SaleLine;
 import com.example.pdf.model.SalesReport;
@@ -73,15 +74,16 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
  */
 public final class DynamicReportsGenerator implements PdfGenerator {
 
-    private static final Color NAVY = new Color(0x0A1633);
-    private static final Color MAGENTA = new Color(0xC2185B);
-    private static final Color GREY_TEXT = new Color(0x5B6478);
-    private static final Color GREY_LINE = new Color(0x8A93A6);
-    private static final Color RULE = new Color(0xDDE1E8);
-    private static final Color SHADE = new Color(0xF4F5F8);
-    private static final Color GROUP = new Color(0xE3E6EE);
-    private static final Color PINK = new Color(0xFCEFF4);
-    private static final Color PINK_SHADE = new Color(0xF6DCE6);
+    private static final Color PINE = new Color(0x123B2A);
+    private static final Color CRIMSON = new Color(0xC62828);
+    private static final Color GREY_TEXT = new Color(0x5F6B63);
+    private static final Color GREY_LINE = new Color(0x8F9A92);
+    private static final Color RULE = new Color(0xDCE3DD);
+    private static final Color SHADE = new Color(0xF3F6F1);
+    private static final Color GROUP = new Color(0xE1EADF);
+    private static final Color GOLD = new Color(0xD4A017);
+    private static final Color PINK = new Color(0xFBECEC);
+    private static final Color PINK_SHADE = new Color(0xF4D9D9);
     private static final Color GREEN = new Color(0x1B7F4C);
     private static final Color RED = new Color(0xB3261E);
 
@@ -101,19 +103,19 @@ public final class DynamicReportsGenerator implements PdfGenerator {
 
     // Font sizes are integers in DynamicReports: the 9.5 pt body and 7.5 pt margins of the design become 10 and 8
     private static final StyleBuilder BASE = stl.style().setFontName(ReportAssets.FONT_FAMILY).setFontSize(10)
-            .setForegroundColor(NAVY);
+            .setForegroundColor(PINE);
     private static final StyleBuilder BODY = stl.style(BASE).setHorizontalTextAlignment(HorizontalTextAlignment.JUSTIFIED)
             .setLineSpacing(LineSpacing.FIXED).setLineSpacingSize(13.8f);
     private static final StyleBuilder H2 = stl.style(BASE).setFontSize(17).setBold(true);
     private static final StyleBuilder MARGIN_TEXT = stl.style(BASE).setFontSize(8).setForegroundColor(GREY_TEXT);
     private static final StyleBuilder HEADER_CELL = stl.style(BASE).setFontSize(8).setBold(true)
-            .setForegroundColor(Color.WHITE).setBackgroundColor(NAVY).setPadding(stl.padding().setTop(4).setBottom(4)
+            .setForegroundColor(Color.WHITE).setBackgroundColor(PINE).setPadding(stl.padding().setTop(4).setBottom(4)
                     .setLeft(4).setRight(4));
     private static final StyleBuilder CELL = stl.style(BASE).setFontSize(8)
             .setPadding(stl.padding().setTop(3).setBottom(3).setLeft(4).setRight(4))
             .setBottomBorder(stl.pen(0.3f, LineStyle.SOLID).setLineColor(RULE));
     private static final StyleBuilder TOTAL = stl.style(BASE).setFontSize(8).setBold(true)
-            .setForegroundColor(Color.WHITE).setBackgroundColor(MAGENTA)
+            .setForegroundColor(Color.WHITE).setBackgroundColor(CRIMSON)
             .setPadding(stl.padding().setTop(3).setBottom(3).setLeft(4).setRight(4));
 
     @Override
@@ -188,6 +190,12 @@ public final class DynamicReportsGenerator implements PdfGenerator {
                 .setPageFormat(PAGE_WIDTH, PAGE_HEIGHT, PageOrientation.PORTRAIT)
                 .setPageMargin(margin(0))
                 .setWhenNoDataType(WhenNoDataType.ALL_SECTIONS_NO_DETAIL)
+                // The background band is printed under the title band: the band image behind the logo and the
+                // company name, the scene on the bottom edge of the page (700 + 142 = 842 pt)
+                .background(cmp.verticalList(
+                        decoration(Decoration.BAND),
+                        cmp.verticalGap(PAGE_HEIGHT - mm(Decoration.BAND.heightMm()) - mm(Decoration.SCENE.heightMm())),
+                        decoration(Decoration.SCENE)))
                 .title(
                         // A trailing gap rather than a fixed height: a fixed-height list spreads the spare space
                         // between its components and pushes the company name to the bottom of the band
@@ -197,25 +205,30 @@ public final class DynamicReportsGenerator implements PdfGenerator {
                                 cmp.verticalGap(23),
                                 indented(cmp.text(ReportText.COMPANY).setStyle(company).setFixedHeight(19)),
                                 cmp.verticalGap(171)
-                        ).setStyle(stl.style().setBackgroundColor(NAVY)),
-                        cmp.verticalGap(64),
+                        ),
+                        decoration(Decoration.GARLAND),
+                        cmp.verticalGap(mm(6)),
                         indented(cmp.text(ReportText.TITLE).setStyle(stl.style(BASE).setFontSize(34).setBold(true)).setFixedHeight(47)),
                         cmp.verticalGap(7),
                         indented(cmp.text(report.quarter() + " · " + ReportText.SUBTITLE)
-                                .setStyle(stl.style(BASE).setFontSize(15).setForegroundColor(MAGENTA)).setFixedHeight(22)),
+                                .setStyle(stl.style(BASE).setFontSize(15).setForegroundColor(CRIMSON)).setFixedHeight(22)),
                         cmp.verticalGap(29),
-                        indented(cmp.rectangle().setStyle(stl.style().setBackgroundColor(MAGENTA)
+                        indented(cmp.rectangle().setStyle(stl.style().setBackgroundColor(GOLD)
                                 .setLinePen(stl.pen(0f, LineStyle.SOLID))).setFixedDimension(113, 4)),
                         cmp.verticalGap(23),
                         indented(cmp.text(ReportText.PREPARED_BY).setStyle(stl.style(MARGIN_TEXT).setFontSize(10)).setFixedHeight(15)),
                         cmp.verticalGap(4),
-                        indented(cmp.text(ReportText.CONFIDENTIAL).setStyle(stl.style(MARGIN_TEXT).setFontSize(10)).setFixedHeight(15)));
+                        indented(cmp.text(ReportText.CONFIDENTIAL).setStyle(stl.style(MARGIN_TEXT).setFontSize(10)).setFixedHeight(15)),
+                        cmp.verticalGap(mm(8)),
+                        indented(cmp.text(ReportText.GREETING)
+                                .setStyle(stl.style(BASE).setFontSize(16).setBold(true).setForegroundColor(CRIMSON))
+                                .setFixedHeight(23)));
     }
 
     /** The contents page, written with the start pages the first pass counted. */
     private static JasperReportBuilder contents(SalesReport report, PageNumbers numbers) {
         StyleBuilder line = stl.style(BASE).setFontSize(11).setTopPadding(7);
-        StyleBuilder number = stl.style(line).setBold(true).setForegroundColor(MAGENTA)
+        StyleBuilder number = stl.style(line).setBold(true).setForegroundColor(CRIMSON)
                 .setHorizontalTextAlignment(HorizontalTextAlignment.RIGHT);
         List<ComponentBuilder<?, ?>> title = new ArrayList<>(List.of(cmp.verticalGap(TOP), heading(ReportText.CONTENTS, false)));
         for (Section section : Section.values()) {
@@ -248,14 +261,14 @@ public final class DynamicReportsGenerator implements PdfGenerator {
                     cmp.text(kpi.value()).setStyle(stl.style(BASE).setFontSize(13).setBold(true)).setFixedHeight(19),
                     cmp.text(kpi.change()).setStyle(stl.style(BASE).setFontSize(9).setBold(true)
                             .setForegroundColor(kpi.positive() ? GREEN : RED)).setFixedHeight(13)
-            ).setStyle(stl.style().setBackgroundColor(SHADE).setTopBorder(stl.pen(3.4f, LineStyle.SOLID).setLineColor(MAGENTA))
+            ).setStyle(stl.style().setBackgroundColor(SHADE).setTopBorder(stl.pen(3.4f, LineStyle.SOLID).setLineColor(CRIMSON))
                     .setPadding(stl.padding().setTop(10).setBottom(10).setLeft(11).setRight(4))).setFixedWidth(118));
         }
         ComponentBuilder<?, ?> insight = cmp.verticalList(
-                cmp.text(ReportText.INSIGHT_TITLE).setStyle(stl.style(BASE).setBold(true).setForegroundColor(MAGENTA)).setFixedHeight(14),
+                cmp.text(ReportText.INSIGHT_TITLE).setStyle(stl.style(BASE).setBold(true).setForegroundColor(CRIMSON)).setFixedHeight(14),
                 cmp.verticalGap(3),
                 cmp.text(report.insight()).setStyle(BODY).setTextAdjust(TextAdjust.STRETCH_HEIGHT)
-        ).setStyle(stl.style().setBackgroundColor(PINK).setLeftBorder(stl.pen(4.25f, LineStyle.SOLID).setLineColor(MAGENTA))
+        ).setStyle(stl.style().setBackgroundColor(PINK).setLeftBorder(stl.pen(4.25f, LineStyle.SOLID).setLineColor(CRIMSON))
                 .setPadding(stl.padding().setTop(11).setBottom(11).setLeft(16).setRight(16)));
 
         return page(report, numbers, numbers.first(Section.SUMMARY), false)
@@ -357,7 +370,7 @@ public final class DynamicReportsGenerator implements PdfGenerator {
         StyleBuilder subtotal = stl.style(BASE).setFontSize(8).setBold(true)
                 .setPadding(stl.padding().setTop(3).setBottom(8).setLeft(4).setRight(4));
         region.footer(totalRow(cmp.text(groupLabel), groupUnits, groupAmount, subtotal)
-                .setStyle(stl.style().setTopBorder(stl.pen(0.8f, LineStyle.SOLID).setLineColor(NAVY))));
+                .setStyle(stl.style().setTopBorder(stl.pen(0.8f, LineStyle.SOLID).setLineColor(PINE))));
 
         return table(report, numbers, numbers.first(Section.DETAIL), false)
                 .columns(invoice, date, customer, product, units, unitPrice, amount)
@@ -365,7 +378,7 @@ public final class DynamicReportsGenerator implements PdfGenerator {
                 .fields(subtotalLabel)
                 .variables(groupLabel, groupUnits, groupAmount, totalUnits, totalAmount)
                 .summary(totalRow(cmp.text(ReportText.GRAND_TOTAL), totalUnits, totalAmount, TOTAL)
-                        .setStyle(stl.style().setBackgroundColor(MAGENTA)))
+                        .setStyle(stl.style().setBackgroundColor(CRIMSON)))
                 .title(cmp.verticalGap(TOP), heading(Section.DETAIL.heading(), true), paragraph(ReportText.DETAIL_INTRO))
                 .setDataSource(new JRMapCollectionDataSource(rows));
     }
@@ -446,8 +459,12 @@ public final class DynamicReportsGenerator implements PdfGenerator {
         }
         title.add(cmp.verticalGap(4));
         title.add(paragraph(ReportText.NOTES.get(1)));
-        title.add(cmp.text(ReportText.DASHBOARD_TEXT).setStyle(stl.style(BASE).setForegroundColor(MAGENTA))
+        title.add(cmp.text(ReportText.DASHBOARD_TEXT).setStyle(stl.style(BASE).setForegroundColor(CRIMSON))
                 .setHyperLink(hyperLink(ReportText.DASHBOARD_URL)).setFixedHeight(14));
+        title.add(cmp.verticalGap(mm(ReportAssets.TREE_GAP_MM)));
+        // Centred with a computed gap: a filler on each side does not centre an image of fixed width
+        int treeIndent = (WIDTH - mm(Decoration.TREE.widthMm())) / 2;
+        title.add(cmp.horizontalList(cmp.horizontalGap(treeIndent), decoration(Decoration.TREE)));
         return page(report, numbers, numbers.first(Section.NOTES), false)
                 .setWhenNoDataType(WhenNoDataType.ALL_SECTIONS_NO_DETAIL)
                 .title(title.toArray(ComponentBuilder[]::new));
@@ -475,7 +492,7 @@ public final class DynamicReportsGenerator implements PdfGenerator {
                                 cmp.text(report.quarter()).setStyle(right).setFixedWidth(100)).setFixedHeight(11),
                         cmp.verticalGap(height - 40 - 11 - 46),
                         cmp.horizontalList(cmp.text(ReportText.CONFIDENTIAL).setStyle(MARGIN_TEXT),
-                                cmp.text(new PageOf(numbers.total())).setStyle(stl.style(right).setForegroundColor(NAVY))
+                                cmp.text(new PageOf(numbers.total())).setStyle(stl.style(right).setForegroundColor(PINE))
                                         .setFixedWidth(200)).setFixedHeight(11)
                 ).setFixedWidth(width))
                 .pageHeader(cmp.verticalGap(TOP))
@@ -503,13 +520,30 @@ public final class DynamicReportsGenerator implements PdfGenerator {
         if (bookmark) {
             title.setAnchorName(text).setBookmarkLevel(1);
         }
-        return cmp.verticalList(title, cmp.verticalGap(5),
-                cmp.line().setPen(stl.pen(0.8f, LineStyle.SOLID).setLineColor(MAGENTA)).setFixedHeight(1),
+        // The holly stands on the rule: the row is 30 pt high (10 pt gap + 20 pt holly), the title 25 pt
+        return cmp.verticalList(
+                cmp.horizontalList(title, cmp.verticalList(cmp.verticalGap(10), decoration(Decoration.HOLLY))
+                        .setFixedWidth(mm(Decoration.HOLLY.widthMm()))),
+                cmp.line().setPen(stl.pen(0.8f, LineStyle.SOLID).setLineColor(CRIMSON)).setFixedHeight(1),
                 cmp.verticalGap(10));
     }
 
     private static ComponentBuilder<?, ?> paragraph(String text) {
         return cmp.verticalList(cmp.text(text).setStyle(BODY).setTextAdjust(TextAdjust.STRETCH_HEIGHT), cmp.verticalGap(8));
+    }
+
+    /** A millimetre in points, rounded: DynamicReports sizes are integers. */
+    private static int mm(double millimetres) {
+        return (int) Math.round(millimetres * 72 / 25.4);
+    }
+
+    /**
+     * A decoration image at its design size. The PNGs are opaque, so PDF/A is not affected. JasperReports tags
+     * the document and gives its images no alternative text.
+     */
+    private static ComponentBuilder<?, ?> decoration(Decoration decoration) {
+        return cmp.image(new ByteArrayInputStream(decoration.png()))
+                .setFixedDimension(mm(decoration.widthMm()), mm(decoration.heightMm()));
     }
 
     private static ComponentBuilder<?, ?> indented(ComponentBuilder<?, ?> component) {
